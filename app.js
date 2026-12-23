@@ -51,7 +51,6 @@ $$('.od').forEach(o => {
 $('#dg').innerHTML = Array.from({ length: 130 }, (_, i) => `<circle cx="${92 + (i % 13) * 101.4}" cy="${58 + Math.floor(i / 13) * 42}" r="13"/>`).join('');
 $('#px').innerHTML = [1180, 860, 1260, 640, 1040].map((w, i) => `<rect x="70" y="${56 + i * 80}" width="${w}" height="46" rx="23"/>`).join('');
 $('#ax').innerHTML = Array.from({ length: 6 }, (_, i) => `<rect x="${73 + i * 212}" y="56" width="194" height="370" rx="20"/>`).join('');
-$('#eq').innerHTML = Array.from({ length: 13 }, (_, i) => `<i style="--h:${(.42 + .4 * Math.abs(Math.sin(i * 1.9 + 1))).toFixed(2)}"></i>`).join('') + '<u></u>';
 $$('.rw').forEach(r => {
   const one = r.dataset.i.split('|').map(t => t.endsWith('*') ? `<span class="h">${t.slice(0, -1)}</span>` : `<span>${t}</span>`).join('');
   r.innerHTML = one + one.replace(/<span/g, '<span aria-hidden="true"');
@@ -128,10 +127,40 @@ const doodle = (id, o) => {
   if (still) return d;
   gsap.ticker.add(t => d.tick(t));
   new IntersectionObserver(([e]) => { d.on = e.isIntersecting; if (e.isIntersecting && !o.wait) el.classList.add('drawn'); }, { threshold: .15 }).observe(el);
-  d.svg.addEventListener('click', () => { d.act('cheer', 1300).say(gsap.utils.random(o.lines || ['Hi!'])); });
+  // click: a reaction. drag: pick him up, he dangles, drops and gets dizzy
+  let p = null; const svg = d.svg, x = () => +gsap.getProperty(el, 'x'), y = () => +gsap.getProperty(el, 'y');
+  const poke = () => { d.busy = gsap.ticker.time + 1.6; d.act(gsap.utils.random(['cheer', 'laugh', 'dance']), 1500).say(d.quip ? d.quip() : gsap.utils.random(o.lines || ['Hi!'])); if (d.onpoke) d.onpoke(); };
+  svg.addEventListener('pointerdown', e => { p = { x: e.clientX, y: e.clientY, ex: x(), ey: y(), moved: false }; svg.setPointerCapture(e.pointerId); });
+  svg.addEventListener('pointermove', e => {
+    if (!p) return; const dx = e.clientX - p.x, dy = e.clientY - p.y; if (!p.moved && Math.hypot(dx, dy) < 7) return;
+    if (!p.moved) { p.moved = true; d.held = true; gsap.killTweensOf(el); el.style.zIndex = 45; d.act('hang').say(gsap.utils.random(['Whoa!', 'Put me down!', 'I can see my house!'])); }
+    gsap.set(el, { x: p.ex + dx, y: p.ey + dy, rotation: clamp(-18, 18, (e.movementX || 0) * 1.4) }); if (d.ondrag) d.ondrag(e);
+  });
+  const drop = () => { if (!p) return; const m = p.moved; p = null; if (!m) return poke(); const h = Math.abs(y()); d.held = false; d.busy = gsap.ticker.time + 3; d.act('hang');
+    gsap.to(el, { y: 0, rotation: 0, duration: clamp(.35, .9, h / 600), ease: 'bounce.out', onComplete: () => { el.style.zIndex = ''; d.act(h > 90 ? 'dizzy' : 'laugh', 1500).say(h > 90 ? 'Again!' : 'Hehe.'); if (d.onland) d.onland(h); if (!d.walk) gsap.to(el, { x: 0, duration: 1, delay: 1.6, ease: 'power1.inOut', onStart: () => d.act('walk', 1000) }); } }); };
+  svg.addEventListener('pointerup', drop); svg.addEventListener('pointercancel', drop);
+  svg.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && !p && !(d.busy > gsap.ticker.time)) { d.busy = gsap.ticker.time + 1.1; d.act('wave', 1000); } });
   return d;
 };
-doodle('dHero', { color: '#fff', lines: ['Hi, I am Doodle!', 'Drag a note!', 'Hehe.'] });
+let lastMove = 0; addEventListener('pointermove', () => lastMove = performance.now(), { passive: true });
+/* a director picks what a character does next, from a list that depends on what is going on.
+   lane() = how far he may walk, as offsets from where he stands in the layout */
+function direct(d, { lane, scenes }) {
+  if (still) return; let last = '';
+  const walk = (x, act = 'walk') => { const from = +gsap.getProperty(d.el, 'x'), t = Math.abs(x - from) / (act === 'panic' ? 260 : 95); if (t < .12) return 0; d.face(x < from ? -1 : 1).act(act); gsap.to(d.el, { x, duration: t, ease: 'none', overwrite: 'auto', onComplete: () => { if (!d.held) d.face(1).act(d.rest); } }); return t; };
+  const loop = () => {
+    const now = gsap.ticker.time; if (!d.on || d.held || d.busy > now) return void gsap.delayedCall(.5, loop);
+    const L = lane ? lane() : [0, 0], X = +gsap.getProperty(d.el, 'x'); if (X < Math.min(...L) - 6 || X > Math.max(...L) + 6) { const t = walk(L[1]); d.busy = now + t; return void gsap.delayedCall(t + .2, loop); } // dropped somewhere odd: walk back
+    const list = scenes(), pick = gsap.utils.random(list.filter(k => k[0] !== last).length ? list.filter(k => k[0] !== last) : list); last = pick[0];
+    const t = pick[1]({ d, walk, lane: L }) || 2; d.busy = now + t; gsap.delayedCall(t + .15, loop);
+  };
+  gsap.delayedCall(1, loop); d.walk = walk;
+}
+const does = (act, t, line) => [act, ({ d }) => { d.act(act, t * 1000); if (line) d.say(typeof line === 'function' ? line() : line, Math.min(2400, t * 1000)); return t; }];
+const strolls = act => ['stroll', ({ walk, lane }) => { const [a, b] = lane, x = gsap.utils.random(a, b); return walk(x, act) + .3; }];
+/* a passing mouse shoves physics bodies along with it */
+const shove = (bodies, p, v, R) => { const { Body, Sleeping } = Matter; bodies.forEach(b => { const dx = b.position.x - p.x, dy = b.position.y - p.y, l = Math.hypot(dx, dy); if (l > R) return; const k = 1 - l / R; Sleeping.set(b, false); Body.setVelocity(b, { x: clamp(-15, 15, b.velocity.x + v.x * .32 * k + dx / (l || 1) * 2.4 * k), y: clamp(-17, 15, b.velocity.y + v.y * .32 * k - 1.6 * k) }); Body.setAngularVelocity(b, clamp(-.22, .22, b.angularVelocity + v.x * .0035 * k)); }); };
+doodle('dHero', { color: '#ffd84d' });
 if (!still) addEventListener('pointermove', e => { for (const k in cast) { const d = cast[k]; if (!d.on) continue; const b = d.el.getBoundingClientRect(), x = e.clientX - b.left - b.width / 2, y = e.clientY - b.top - b.height * .35, l = Math.hypot(x, y) || 1; d.look = [x / l, y / l]; } }, { passive: true });
 
 /* ---------- mess engine: any set of elements can fall into a pile and sort itself back.
@@ -173,7 +202,7 @@ function mess(box, els, o = {}) {
   const at = e => { const b = box.getBoundingClientRect(); return { x: e.clientX - b.left, y: e.clientY - b.top }; };
   const end = () => { if (grab) { Composite.remove(eng.world, grab); grab = null; } };
   it.forEach(n => n.el.addEventListener('pointerdown', e => { if (!on) return; const p = at(e); o.touch && o.touch(); Sleeping.set(n.b, false); grab = Constraint.create({ pointA: p, bodyB: n.b, pointB: { x: p.x - n.b.position.x, y: p.y - n.b.position.y }, stiffness: .16, damping: .12, length: 0 }); Composite.add(eng.world, grab); n.el.setPointerCapture(e.pointerId); }));
-  box.addEventListener('pointermove', e => { if (grab) { grab.pointA = at(e); Sleeping.set(grab.bodyB, false); } });
+  box.addEventListener('pointermove', e => { if (grab) { grab.pointA = at(e); Sleeping.set(grab.bodyB, false); } else if (on && e.pointerType === 'mouse') shove(it.map(n => n.b), at(e), { x: e.movementX, y: e.movementY }, o.reach || 90); });
   ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => box.addEventListener(t, end));
   new IntersectionObserver(([e]) => { seen = e.isIntersecting; run(seen); }).observe(box);
   let bw = 0, t; new ResizeObserver(() => { const w = box.clientWidth; if (w === bw) return; bw = w; clearTimeout(t); t = setTimeout(() => { if (!on) return; const old = it.map(n => ({ x: n.hx + n.x, y: n.hy + n.y, r: n.r })), ow = W; measure(); build(n => { const p = old[it.indexOf(n)]; return { x: clamp(n.w / 2, Math.max(n.w / 2, W - n.w / 2), p.x / ow * W), y: Math.min(p.y, H - n.h), r: p.r }; }); step(); }, 140); }).observe(box);
@@ -186,7 +215,7 @@ const pileApi = {};
 {
   const { Engine, Bodies, Body, Composite, Constraint, Sleeping } = Matter;
   const eng = Engine.create({ enableSleeping: true }); eng.gravity.y = 1.15;
-  let W = 0, H = 0, N = 140, mode = 'mess', walls = [], running = false, grab = null, touched = false;
+  let sorted1 = false, W = 0, H = 0, N = 140, mode = 'mess', walls = [], running = false, grab = null, touched = false;
   const label = $('#sort span');
   const put = n => { n.el.style.transform = `translate3d(${n.x - N / 2}px,${n.y - N / 2}px,0) rotate(${n.r}rad)`; };
   const slot = n => {
@@ -216,13 +245,13 @@ const pileApi = {};
   };
   const run = on => { if (on === running || still) return; running = on; on ? gsap.ticker.add(step) : gsap.ticker.remove(step); };
   const drop = () => {
-    mode = 'mess'; pile.classList.remove('sorted'); label.textContent = 'Sort the mess';
+    mode = 'mess'; pile.classList.remove('sorted'); label.textContent = innerWidth < 900 ? 'Sort it' : 'Sort the mess';
     notes.forEach(n => { gsap.killTweensOf(n); n.el.classList.remove('f'); Body.setPosition(n.b, { x: n.x, y: n.y }); Body.setAngle(n.b, n.r); Sleeping.set(n.b, false);
       Body.setVelocity(n.b, { x: gsap.utils.random(-9, 9), y: gsap.utils.random(-15, -5) }); Body.setAngularVelocity(n.b, gsap.utils.random(-.16, .16)); });
-    Composite.add(eng.world, notes.map(n => n.b)); run(true); cast.dHero.act('duck', 2600).say('Not again!');
+    Composite.add(eng.world, notes.map(n => n.b)); run(true); idle = gsap.ticker.time; cast.dHero.busy = gsap.ticker.time + 2.2; cast.dHero.act('duck', 2100).say('Not again!');
   };
   const sort = (now) => {
-    mode = 'sorted'; run(false); pile.classList.add('sorted'); label.textContent = 'Mess it up again';
+    mode = 'sorted'; sorted1 = true; run(false); pile.classList.add('sorted'); label.textContent = innerWidth < 900 ? 'Mess it up' : 'Mess it up again';
     Composite.remove(eng.world, notes.map(n => n.b));
     notes.forEach(n => {
       n.r = Math.atan2(Math.sin(n.r), Math.cos(n.r)); const t = slot(n), k = n.c * .07 + (n.i % 3) * .045;
@@ -230,7 +259,8 @@ const pileApi = {};
       gsap.to(n, { ...t, duration: .95, delay: k, ease: 'back.out(1.25)', onUpdate: () => put(n), overwrite: true });
       gsap.delayedCall(k + .22, () => mode === 'sorted' && n.el.classList.add('f'));
     });
-    if (!now) cast.dHero.act('cheer', 1700).say('Sorted!');
+    notes.forEach(n => clearTimeout(n.back));
+    if (!now) { cast.dHero.busy = gsap.ticker.time + 1.8; cast.dHero.act('cheer', 1700).say('Sorted!'); }
   };
   $('#sort').onclick = () => {
     touched = true;
@@ -238,27 +268,66 @@ const pileApi = {};
     mode === 'mess' ? sort() : drop();
   };
 
-  // drag and throw
+  // In the mess: a passing mouse shoves notes, or grab one and throw it.
+  // Sorted: hover (or tap) a note to flip it and see the problem behind the result; pull one and it springs home.
   const at = e => { const b = pile.getBoundingClientRect(); return { x: e.clientX - b.left, y: e.clientY - b.top }; };
-  notes.forEach(n => n.el.addEventListener('pointerdown', e => {
-    if (mode !== 'mess' || still || !n.b) return;
-    touched = true; const p = at(e); Sleeping.set(n.b, false);
-    const dx = p.x - n.b.position.x, dy = p.y - n.b.position.y;
-    grab = Constraint.create({ pointA: p, bodyB: n.b, pointB: { x: dx, y: dy }, stiffness: .16, damping: .12, length: 0 });
-    Composite.add(eng.world, grab); n.el.setPointerCapture(e.pointerId); run(true);
-  }));
-  const end = () => { if (grab) { Composite.remove(eng.world, grab); grab = null; } };
-  pile.addEventListener('pointermove', e => { if (grab) { const p = at(e); grab.pointA = { x: p.x, y: p.y }; Sleeping.set(grab.bodyB, false); } });
+  const busy = () => { touched = true; idle = gsap.ticker.time; }; let idle = 0, tug = null;
+  const peek = (n, ms = 1500) => { if (mode !== 'sorted') return; n.el.classList.remove('f'); clearTimeout(n.back); n.back = setTimeout(() => mode === 'sorted' && n.el.classList.add('f'), ms); };
+  const home = n => gsap.to(n, { ...slot(n), duration: .9, ease: 'elastic.out(1,.55)', overwrite: true, onUpdate: () => put(n), onComplete: () => n.el.style.zIndex = '' });
+  notes.forEach(n => {
+    n.el.addEventListener('pointerdown', e => {
+      if (still || !n.b) return; busy(); const p = at(e); n.el.setPointerCapture(e.pointerId);
+      if (mode === 'sorted') { tug = { n, x: p.x - n.x, y: p.y - n.y, sx: p.x, sy: p.y }; n.el.style.zIndex = 12; gsap.killTweensOf(n); return; }
+      Sleeping.set(n.b, false); grab = Constraint.create({ pointA: p, bodyB: n.b, pointB: { x: p.x - n.b.position.x, y: p.y - n.b.position.y }, stiffness: .16, damping: .12, length: 0 });
+      Composite.add(eng.world, grab); run(true);
+    });
+    if (!still) { n.el.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && mode === 'sorted' && !tug) { clearTimeout(n.back); n.el.classList.remove('f'); idle = gsap.ticker.time; } });
+      n.el.addEventListener('pointerleave', () => { if (mode === 'sorted') peek(n, 350); }); }
+  });
+  const end = e => { if (grab) { Composite.remove(eng.world, grab); grab = null; } if (tug) { const { n } = tug; tug = null; if (mode === 'sorted') { home(n); if (e && e.pointerType !== 'mouse') peek(n, 1800); } } };
+  pile.addEventListener('pointermove', e => {
+    const p = at(e);
+    if (grab) { grab.pointA = { x: p.x, y: p.y }; Sleeping.set(grab.bodyB, false); }
+    else if (tug) { const n = tug.n; n.x = p.x - tug.x; n.y = p.y - tug.y; n.r = clamp(-.3, .3, (p.x - tug.sx) * .002); put(n); }
+    else if (mode === 'mess' && !still && e.pointerType === 'mouse') { idle = gsap.ticker.time; shove(notes.map(n => n.b), p, { x: e.movementX, y: e.movementY }, N * 1.05); }
+  });
   ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => pile.addEventListener(t, end));
 
-  Object.assign(pileApi, { drop: () => mode === 'sorted' && drop(), sort: () => mode === 'mess' && sort() });
+  // the character's life in the hero
+  if (!still) {
+    const d = cast.dHero, narrow = () => innerWidth < 900, touch = !fine;
+    // a stomp: everything jumps in a wave away from him
+    const stomp = () => { gsap.timeline().to(d.el, { y: -d.el.offsetHeight * .3, duration: .28, ease: 'power2.out' }).to(d.el, { y: 0, duration: .22, ease: 'power2.in', onComplete: thud }); d.act('cheer', 900); return 1.8; };
+    const thud = () => { if (mode === 'sorted') notes.forEach(n => { if (tug && tug.n === n) return; const s = slot(n); gsap.timeline({ delay: n.c * .07 + (n.i % 3) * .05, onUpdate: () => put(n) }).to(n, { y: s.y - N * .16, r: (n.i % 2 ? 1 : -1) * .06, duration: .16, ease: 'power2.out' }).to(n, { y: s.y, r: 0, duration: .5, ease: 'bounce.out' }); });
+      else notes.forEach(n => { Sleeping.set(n.b, false); Body.setVelocity(n.b, { x: gsap.utils.random(-3, 3), y: gsap.utils.random(-11, -5) }); }); };
+    const kick = ({ walk, lane }) => { const t = walk(lane[1]); gsap.delayedCall(t + .1, () => { if (mode !== 'mess' || d.held) return; d.face(1).act('kick', 620).say(gsap.utils.random(['Hup!', 'Off you go!', 'Take that!']), 1100);
+        const near = notes.slice().sort((a, b) => a.x - b.x).slice(0, 4); gsap.delayedCall(.16, () => near.forEach((n, i) => { Sleeping.set(n.b, false); Body.setVelocity(n.b, { x: gsap.utils.random(5, 11), y: gsap.utils.random(-17, -9) }); Body.setAngularVelocity(n.b, gsap.utils.random(-.2, .2)); })); }); return t + 1.4; };
+    const showOne = ({ walk, lane }) => { const t = walk(lane[1]); gsap.delayedCall(t + .1, () => { if (mode !== 'sorted') return; d.act('point', 2000).say(touch ? 'Tap a note!' : 'Hover a note!', 2000); peek(gsap.utils.random(notes), 1700); }); return t + 2.3; };
+    d.quip = () => gsap.utils.random(mode === 'mess' ? ['What a mess!', 'Shake them up!', touch ? 'Flick a note!' : 'Swipe through them!'] : ['Hi, I am Doodle!', 'Nice and tidy.', touch ? 'Tap a note!' : 'Hover a note!']);
+    d.onpoke = stomp; d.onland = h => h > 60 && thud();
+    d.ondrag = e => { if (mode === 'mess') shove(notes.map(n => n.b), at(e), { x: e.movementX * 1.6, y: e.movementY * 1.6 }, N * 1.2); };
+    // his bubble opens to the left when there is free floor there, so it never sits on the notes
+    const say = d.say.bind(d), txt = $('.hc p'); d.say = (t, ms) => { if (!narrow()) { const a = document.createRange(); a.selectNodeContents(txt); const T = a.getBoundingClientRect().right, me = d.el.getBoundingClientRect(), gap = pile.getBoundingClientRect().left + Math.min(...notes.map(n => slot(n).x)) - N / 2 - T, bl = me.left + me.width * .38 - T > 190; d.el.classList.toggle('bl', bl); d.el.classList.toggle('tp', !bl && gap < 330); d.el.style.setProperty('--bw', Math.max(88, gap - 6) + 'px'); d.el.style.setProperty('--bx', (T + gap / 2 - me.left) + 'px'); } else d.el.classList.remove('bl', 'tp'); return say(t, ms); };
+    direct(d, {
+      lane: () => { const w = d.el.offsetWidth, b = pile.getBoundingClientRect(); // free floor beside the notes
+        if (narrow()) return [Math.min(0, $('#sort').getBoundingClientRect().right + 112 - b.left - d.el.offsetLeft), 0];
+        const a = document.createRange(); a.selectNodeContents(txt); const lo = Math.max($('.hc .act').lastElementChild.getBoundingClientRect().right, a.getBoundingClientRect().right) + 8 - w * .2 - b.left, hi = mode === 'sorted' ? Math.min(...notes.map(n => slot(n).x)) - N / 2 - w * .86 : -w * .8; return [Math.min(lo, hi), hi]; },
+      scenes: () => {
+        const quiet = performance.now() - lastMove > 25000;
+        if (mode === 'mess') { if (sorted1 && gsap.ticker.time - idle > 11) { d.say('Fine, I will do it.'); d.act('stretch', 1200); gsap.delayedCall(1.3, () => mode === 'mess' && sort()); return [['self', () => 3]]; }
+          return [['kick', kick], ['kick2', kick], strolls('panic'), does('worry', 1.8, 'Where do I start?'), ['stomp', stomp]]; }
+        return quiet ? [does('sleep', 6)] : [does('juggle', 3.6, 'Look, no hands! Wait.'), does('coffee', 4.5, 'Coffee break.'), does('dance', 3, 'All sorted!'), strolls(), strolls(), ['show', showOne], ['stomp', stomp], does('sit', 3.4), does('stretch', 2.2), does('look', 2.4)];
+      },
+    });
+  }
+
   size();
   if (still) { sort(true); label.textContent = 'Show the problems'; }
   else {
     // shuffled rain of notes, then one automatic sort so nobody misses the point
     gsap.utils.shuffle(notes.slice()).forEach((n, k) => { n.x = W * (.14 + .72 * ((k * .37) % 1)); n.y = -N - k * N * .62; n.r = gsap.utils.random(-.7, .7); Body.setPosition(n.b, n); Body.setAngle(n.b, n.r); n.el.classList.add('go'); });
     Composite.add(eng.world, notes.map(n => n.b)); run(true);
-    gsap.delayedCall(.9, () => cast.dHero.act('wave', 1500).say('Hi!', 1300)); gsap.delayedCall(2.5, () => mode === 'mess' && cast.dHero.act('duck', 1900));
+    cast.dHero.busy = gsap.ticker.time + 4.5; gsap.delayedCall(.9, () => cast.dHero.act('wave', 1500).say('Hi!', 1300)); gsap.delayedCall(2.5, () => mode === 'mess' && cast.dHero.act('duck', 1900));
     gsap.delayedCall(4.6, () => !touched && scrollY < innerHeight * .6 && sort());
     ScrollTrigger.create({ trigger: pile, start: 'top bottom', end: 'bottom top', onToggle: s => mode === 'mess' && run(s.isActive) });
   }
@@ -324,6 +393,76 @@ function drawQR(p) { // p: 0 scattered, 1 solved
 }
 drawQR(1);
 
+/* ---------- project scenes: each card plays its app in miniature ---------- */
+const fit = new ResizeObserver(es => es.forEach(e => e.target.style.setProperty('--k', Math.min(e.contentRect.width / 476, e.contentRect.height / 316, 1.35))));
+$$('.sc').forEach(c => fit.observe(c));
+doodle('dEval', { color: '#ffd84d', lines: ['Next!', 'I am very fair.', 'Hmm. 9 out of 10.'] });
+if (!still) {
+  // play only while visible; a click restarts the scene with the next example
+  const scene = (el, make) => {
+    let i = 0, tl = null, seen = false; const next = () => { tl = make(i++).eventCallback('onComplete', next); if (!seen) tl.pause(); };
+    new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen && !tl) next(); else if (tl) seen ? tl.play() : tl.pause(); }, { threshold: .35 }).observe(el);
+    el.addEventListener('click', e => { if (e.target.closest('.doodle') || !tl) return; tl.kill(); next(); });
+  };
+  const count = (tl, el, from, to, dur, at, fmt = v => Math.round(v)) => { const o = { v: from }; tl.to(o, { v: to, duration: dur, ease: 'power2.out', onUpdate: () => el.textContent = fmt(o.v) }, at); };
+
+  // Resume Intelligence: scan both, one model is busy, the next connects the matches and scores them
+  { const z = $('#rz'), q = (s, a = z) => $$(s, a), ring = $('.rg circle', z), num = $('.rg b', z), md = $('.md', z), C = 2 * Math.PI * 58; ring.style.strokeDasharray = C + ' 999';
+    scene(z, i => { const sc = [86, 72, 91][i % 3], t = gsap.timeline();
+      const say = (txt, c) => () => { $('span', md).textContent = txt; $('i', md).style.background = c; };
+      t.set(ring, { strokeDashoffset: C + 9 }).call(() => num.textContent = 0).set(q('.dc i.k'), { '--f': 0 }).set(q('.ln path'), { strokeDasharray: 80, strokeDashoffset: 80 }).set(q('.cs span'), { scale: 0 }).call(say('Llama is reading', '#1f9d55'))
+        .fromTo('.rz .d1', { x: -190, rotation: -30 }, { x: 0, rotation: 0, duration: .8, ease: 'back.out(1.4)' }, 0).fromTo('.rz .d2', { x: 190, rotation: 30 }, { x: 0, rotation: 0, duration: .8, ease: 'back.out(1.4)' }, .12).fromTo('.rz .rg', { scale: .7 }, { scale: 1, duration: .6, ease: 'back.out(2)' }, .3)
+        .fromTo(q('.dc u'), { y: 0, opacity: 1 }, { y: 140, duration: 1.5, ease: 'sine.inOut' }, .9).to(q('.dc u'), { opacity: 0, duration: .15 }, 2.35)
+        .call(say('Llama is busy', '#c4260b'), null, 1.5).to(md, { x: 7, duration: .07, repeat: 7, yoyo: true, ease: 'none' }, 1.5).set(md, { x: 0 }).fromTo(md, { scale: .86 }, { scale: 1, duration: .5, ease: 'back.out(3)' }, 2.4).call(say('Mistral is on it', '#1f9d55'), null, 2.4)
+        .to(q('.dc i.k'), { '--f': 1, duration: .45, stagger: .11, ease: 'power2.out' }, 2.5).to(q('.ln path'), { strokeDashoffset: 0, duration: .5, stagger: .09, ease: 'power2.inOut' }, 3.1)
+        .to(ring, { strokeDashoffset: C * (1 - sc / 100), duration: 1.4, ease: 'power2.out' }, 3.5);
+      count(t, num, 0, sc, 1.4, 3.5);
+      t.to('.rz .rg', { scale: 1.09, duration: .16, yoyo: true, repeat: 1 }, 4.85).to(q('.cs span'), { scale: 1, duration: .5, stagger: .09, ease: 'back.out(2.4)' }, 4.5)
+        .to(q('.cs span:first-child'), { rotation: 4, duration: .09, yoyo: true, repeat: 5 }, 5.6).to({}, { duration: 1.9 }).to('.rz .d1', { x: -190, rotation: -20, duration: .5, ease: 'power2.in' }, '>').to('.rz .d2', { x: 190, rotation: 20, duration: .5, ease: 'power2.in' }, '<').to(q('.cs span'), { scale: 0, duration: .25, stagger: .03 }, '<');
+      return t; }); }
+
+  // DineFlow: scan, the ticket prints, the kitchen ticks it off, the bell rings, served
+  { const z = $('#df'), q = s => $$(s, z), st = q('.pg span');
+    const step = k => () => st.forEach((e, i) => { e.classList.toggle('on', i <= k); e.classList.toggle('cur', i === k); });
+    const T = [['Table 7', '#042', 'Paneer tikka ×2', 'Garlic naan ×3', 'Masala soda ×2'], ['Table 3', '#043', 'Masala dosa ×2', 'Filter coffee ×2', 'Gulab jamun ×4'], ['Table 11', '#044', 'Veg biryani ×1', 'Raita ×1', 'Mango lassi ×2']];
+    scene(z, i => { const o = T[i % 3], t = gsap.timeline(), ps = q('.tk p');
+      t.call(() => { q('.tk h4 span').forEach((e, k) => e.textContent = o[k]); ps.forEach((p, k) => p.firstChild.textContent = o[k + 2] + ' '); step(0)(); })
+        .set('.df .tk', { yPercent: -108, x: 0, rotation: 0, opacity: 1 }).set(q('.tk svg'), { '--on': 0 }).set('.df .tk em', { opacity: 0 }).set('.pg b', { '--p': .04 }).set('.bl2', { scale: 0 })
+        .fromTo('.df .sl', { y: 0, opacity: 1 }, { y: 146, duration: .75, ease: 'sine.inOut', yoyo: true, repeat: 1 }, .2).to('.df .sl', { opacity: 0, duration: .1 }, 1.7).fromTo('.df .qb', { scale: 1 }, { scale: 1.07, duration: .13, yoyo: true, repeat: 1 }, 1.7)
+        .call(step(1), null, 1.85).to('.pg b', { '--p': .32, duration: .6, ease: 'power2.inOut' }, 1.75).to('.df .sb', { y: 2, duration: .06, yoyo: true, repeat: 17 }, 1.9).to('.df .tk', { yPercent: 0, duration: 1.15, ease: 'steps(11)' }, 1.9)
+        .call(step(2), null, 3.3).to('.pg b', { '--p': .66, duration: .6, ease: 'power2.inOut' }, 3.15);
+      ps.forEach((p, k) => t.to($('svg', p), { '--on': 1, duration: .4, ease: 'back.out(3)' }, 3.6 + k * .5).fromTo(p, { x: 0 }, { x: 5, duration: .1, yoyo: true, repeat: 1 }, 3.6 + k * .5));
+      t.to('.bl2', { scale: 1, duration: .4, ease: 'back.out(2.6)' }, 5.15).fromTo('.bl2 svg', { rotation: -24, transformOrigin: '50% 10%' }, { rotation: 24, duration: .09, repeat: 11, yoyo: true, ease: 'sine.inOut' }, 5.3).set('.bl2 svg', { rotation: 0 })
+        .call(step(3), null, 6.3).to('.pg b', { '--p': 1, duration: .5, ease: 'power2.inOut' }, 6.1).fromTo('.df .tk em', { scale: 2.6, opacity: 0, rotation: -30 }, { scale: 1, opacity: 1, rotation: -9, duration: .32, ease: 'power3.in' }, 6.3).to('.df .tk', { y: 4, duration: .06, yoyo: true, repeat: 3 }, 6.62)
+        .to({}, { duration: 1.7 }).to('.df .tk', { x: 60, yPercent: 116, rotation: 14, duration: .55, ease: 'power2.in' }).to('.bl2', { scale: 0, duration: .25 }, '<');
+      return t; }); }
+
+  // PocketSky: a bank message drops into the pocket, the sun dips, a coin pops out as a sorted expense
+  { const z = $('#ps'), rows = $$('.r', z), tot = $('.ph h5 span', z), amt = [450, 200, 20, 640], who = ['Swiggy', 'Uber', 'Chai stall', 'Groceries'], cur = v => Math.round(v).toLocaleString('en-IN');
+    let order = [1, 2, 3], sum = 860; const yy = k => 88 + k * 56; rows.forEach((r, i) => { r.style.transform = ''; gsap.set(r, { y: order.includes(i) ? yy(order.indexOf(i)) : -60 }); }); tot.textContent = cur(sum);
+    scene(z, i => { const k = [0, 3, 2, 1][i % 4], t = gsap.timeline(), was = order.filter(n => n !== k), now = [k, ...was].slice(0, 4); if (i % 4 === 0) sum = order.reduce((a, n) => a + (n === k ? 0 : amt[n]), 0); const from = sum; sum += amt[k]; order = now;
+      t.call(() => { $('.sm span', z).textContent = `₹${amt[k]} paid to ${who[k]}`; tot.textContent = cur(from); }).set(rows, { scale: 1, opacity: 1 }).set(was.map(n => rows[n]), { y: j => yy(j) }).set(rows[k], { y: -60 }).set('.ps .cn', { opacity: 0, x: 0, y: 0, scale: .5 })
+        .fromTo('.ps .sm', { y: -90, x: 0, scale: 1, opacity: 1, rotation: 0 }, { y: 0, duration: .7, ease: 'bounce.out' }, 0).to('.ps .sm', { rotation: -3, duration: .1, yoyo: true, repeat: 3 }, .9)
+        .to('.ps .sm', { x: -6, y: 146, scale: .08, rotation: 20, duration: .6, ease: 'power2.in' }, 1.5).set('.ps .sm', { opacity: 0 })
+        .to('#ps .sun', { attr: { cy: 41 }, duration: .4, ease: 'power2.in' }, 1.75).fromTo('.ps .tl', { scaleX: 1, scaleY: 1 }, { scaleX: 1.08, scaleY: .92, duration: .13, yoyo: true, repeat: 1 }, 2.08).to('#ps .sun', { attr: { cy: 27 }, duration: .8, ease: 'back.out(2.2)' }, 2.25).to('#ps .ry', { rotation: '+=90', svgOrigin: '32 27', duration: 1.4, ease: 'power2.out' }, 2.2).fromTo('#ps .cl', { x: 0 }, { x: -7, duration: 1.6, yoyo: true, repeat: 1, ease: 'sine.inOut' }, 1)
+        .to('.ps .cn', { opacity: 1, scale: 1, y: -76, duration: .38, ease: 'power2.out' }, 2.3).to('.ps .cn', { x: 158, duration: .62, ease: 'none' }, 2.4).to('.ps .cn', { y: -44, duration: .42, ease: 'power2.in' }, 2.68).fromTo('.ps .cn', { rotationY: 0 }, { rotationY: 720, duration: .85 }, 2.3).to('.ps .cn', { opacity: 0, scale: .4, duration: .14 }, 3.06)
+        .to(was.map(n => rows[n]), { y: j => yy(j + 1), duration: .5, stagger: .04, ease: 'back.out(1.4)' }, 2.95).fromTo(rows[k], { y: yy(0), scale: .6, opacity: 0 }, { scale: 1, opacity: 1, duration: .5, ease: 'back.out(1.8)' }, 3.08);
+      count(t, tot, from, sum, .7, 3.1, cur); t.fromTo('.ph h5', { scale: 1 }, { scale: 1.08, transformOrigin: '0 50%', duration: .14, yoyo: true, repeat: 1 }, 3.15).to({}, { duration: 1.4 }); return t; }); }
+
+  // Eval harness: answers from any AI product ride the belt, get scored, and weak ones go back
+  { const z = $('#ev'), card = $('.an', z), em = $('em', card), sr = $('.sr', z), bars = $$('.mt2 i', z), d = cast.dEval, one = v => v.toFixed(1);
+    const A = [['Chatbot', [.92, .84, .96], 9.1], ['Voice app', [.41, .6, .5], 5.2], ['Voice app', [.88, .9, .94], 9], ['Search', [.9, .82, .97], 8.9], ['Tutor', [.55, .38, .7], 5.6], ['Tutor', [.87, .92, .95], 9.2]];
+    scene(z, i => { const [n, v, sc] = A[i % A.length], ok = sc > 7, back = i % A.length && A[i % A.length - 1][0] === n, t = gsap.timeline();
+      t.call(() => { $('b', card).textContent = n; em.textContent = ok ? 'Pass' : 'Retry'; em.classList.toggle('no', !ok); sr.textContent = '0.0'; if (!d.held) d.act('look'); }).set(em, { scale: 0 }).set(bars, { '--v': .04 })
+        .fromTo(card, { x: -330, y: 0, rotation: 0 }, { x: 0, duration: 1.15, ease: 'power1.inOut' }, 0).fromTo('.ev .bt', { '--bx': '0px' }, { '--bx': '320px', duration: 1.15, ease: 'power1.inOut' }, 0).to(card, { y: -3, duration: .1, repeat: 9, yoyo: true, ease: 'none' }, .1)
+        .to('.ev .bm', { opacity: 1, duration: .15 }, 1.2).to('.ev .bm', { opacity: .55, duration: .12, repeat: 7, yoyo: true }, 1.35).to(bars, { '--v': k => v[k], duration: .8, stagger: .16, ease: 'back.out(1.5)' }, 1.3);
+      count(t, sr, 0, sc, 1.15, 1.3, one);
+      t.to('.ev .bm', { opacity: 0, duration: .2 }, 2.55).to(em, { scale: 1, duration: .4, ease: 'back.out(3)' }, 2.5).call(() => { if (!d.held) d.act(ok ? 'cheer' : 'stop', 1500).say(ok ? (back ? 'Better!' : 'Ship it!') : 'Try again.', 1500); }, null, 2.55).to({}, { duration: 1.1 });
+      if (ok) t.to(card, { x: 330, duration: 1, ease: 'power1.in' }).to('.ev .bt', { '--bx': '620px', duration: 1, ease: 'power1.in' }, '<');
+      else t.to(card, { rotation: -5, duration: .08, repeat: 5, yoyo: true }).to(card, { x: -330, duration: .9, ease: 'power1.in' }).to('.ev .bt', { '--bx': '20px', duration: .9, ease: 'power1.in' }, '<');
+      return t; }); }
+}
+
 /* ---------- copy email + confetti ---------- */
 function burst(el) {
   if (still) return; const b = el.getBoundingClientRect();
@@ -356,7 +495,7 @@ $('#copy').onclick = async e => {
     const i = { el, q, w, h, b: Bodies.rectangle(x, y, w, h, { angle: a, friction: .7, restitution: .12, density: q ? .001 : .004 }) }; items.push(i); Composite.add(eng.world, i.b); put(i);
     el.addEventListener('pointerdown', e => { if (still) return; const p = at(e); Sleeping.set(i.b, false); grab = Constraint.create({ pointA: p, bodyB: i.b, pointB: { x: p.x - i.b.position.x, y: p.y - i.b.position.y }, stiffness: .16, damping: .12, length: 0 }); Composite.add(eng.world, grab); el.setPointerCapture(e.pointerId); }); return i; };
   const at = e => { const b = box.getBoundingClientRect(); return { x: e.clientX - b.left, y: e.clientY - b.top }; };
-  box.addEventListener('pointermove', e => { if (grab) { grab.pointA = at(e); Sleeping.set(grab.bodyB, false); } });
+  box.addEventListener('pointermove', e => { if (grab) { grab.pointA = at(e); Sleeping.set(grab.bodyB, false); } else if (e.pointerType === 'mouse' && live) shove(items.filter(i => i.q).map(i => i.b), at(e), { x: e.movementX, y: e.movementY }, 80); });
   ['pointerup', 'pointercancel'].forEach(t => box.addEventListener(t, () => { if (grab) { Composite.remove(eng.world, grab); grab = null; } }));
   const left = () => $('#dDebt').offsetWidth + 22;
   const stack = () => { const w = Math.min(230, (W - left()) * .62), h = 50, x = left() + (W - left()) / 2; return PLAN.map((t, i) => ({ t, x, y: H - h / 2 - i * h, w, h })); };
@@ -375,6 +514,7 @@ $('#copy').onclick = async e => {
   let auto = still ? null : [0, .6, 1.2, 1.8, 2.4]; reset(); if (still) { yes(); yes(); }
   new IntersectionObserver(([e]) => { seen = e.isIntersecting; run(seen); if (e.intersectionRatio > .5 && auto) { const a = auto; auto = 1; a.forEach && a.forEach(t => gsap.delayedCall(t, () => auto === 1 && yes())); } }, { threshold: [0, .55] }).observe(box);
   let t; new ResizeObserver(() => { clearTimeout(t); t = setTimeout(() => { if (box.clientWidth === W && box.clientHeight === H) return; const q = items.filter(i => i.q).length; reset(); for (let i = 0; i < q; i++) yes(); }, 160); }).observe(box);
+  direct(d, { scenes: () => { const q = items.filter(i => i.q).length; return q ? [['hold', () => 1]] : [does('look', 2.2), does('coffee', 4), does('stretch', 2), does('sit', 3), does('dance', 2.4, 'Room to breathe!')]; } });
   pileApi.debt = { drop: () => { auto = null; for (let i = 0; i < 4; i++) yes(); }, sort: no };
 }
 
@@ -401,14 +541,16 @@ const skills = mess($('#gr'), $$('#gr li'), { round: true, floor: () => innerHei
 const runner = doodle('dRun', { color: '#a5d5ff', wait: true, act: 'sweep' });
 function sweep(panic) { // he runs across the floor, broom first
   if (still) return; const g = $('#gr'), el = $('#dRun'), w = el.offsetWidth, W = g.clientWidth, y = Math.min(g.clientHeight, innerHeight * .74) - el.offsetHeight;
-  el.classList.add('drawn'); runner.rest = panic ? 'panic' : 'sweep'; runner.act(runner.rest); runner.svg.style.transform = panic ? 'scaleX(-1)' : ''; runner.on = true;
+  el.classList.add('drawn'); runner.rest = panic ? 'panic' : 'sweep'; runner.act(runner.rest); runner.face(panic ? -1 : 1); runner.on = true;
   runner.say(panic ? 'Aaaah!' : 'Coming through!', 1500);
   gsap.fromTo(el, { x: panic ? W + 80 : -w - 80, y, visibility: 'visible' }, { x: panic ? -w - 80 : W + 80, duration: panic ? 2 : 1.75, ease: 'none', overwrite: true, onComplete: () => gsap.set(el, { visibility: 'hidden' }) });
 }
 $('#skb').onclick = () => { skAuto = false; skills.on ? skills.sort('x') : (skills.drop(), sweep(true)); };
 let skAuto = !still;
 const letters = mess($('.bd'), bigCh, { squash: .72, floor: () => 1e9, touch: () => clearTimeout(ltT), change: on => { flag($('#ltb'), on); $('.bd').classList.toggle('lt', on); if (!still) on ? cast.dBye.act('duck', 1500).say('My letters!') : cast.dBye.act('cheer', 1500).say('Much better.'); } });
-let ltT; const bye = doodle('dBye', { color: '#ffd84d', wait: true, flip: false, lines: ['Say hi!', 'Hire this guy.', 'Bye!'] }); $('#dBye').classList.add('bl');
+let ltT; const bye = doodle('dBye', { color: '#ffd84d', wait: true, flip: false, lines: ['Say hi!', 'Hire him!', 'Bye!'] }); $('#dBye').classList.add('bl'); if (!still) bye.busy = 1e9; // he waits offstage for his entrance
+direct(bye, { lane: () => { const b = $('.bd').getBoundingClientRect(), w = $$('.wd', $('#big'))[1].getBoundingClientRect(); return [Math.min(0, w.right + 24 - b.left - bye.el.offsetLeft), 0]; }, // he strolls along the top of the second line
+  scenes: () => letters.on ? [does('worry', 2, 'Who did this?'), does('look', 2)] : [does('wave', 2.4, 'Say hi!'), strolls(), strolls(), does('juggle', 3.4), does('dance', 2.8, 'Hire him!'), does('coffee', 4), does('sit', 3.6), does('look', 2)] });
 $('#ltb').onclick = () => { clearTimeout(ltT); letters.toggle(); };
 if (still) { $('#skb').hidden = $('#ltb').hidden = true; $('#dRun').hidden = true; }
 
@@ -517,7 +659,6 @@ else (document.fonts ? Promise.race([document.fonts.ready, new Promise(r => setT
     // project cards unfold from a wipe
     $$('.cd').forEach((c, i) => {
       gsap.fromTo(c, { clipPath: 'inset(18% 9% 18% 9% round 40px)', y: 70 }, { clipPath: 'inset(0% 0% 0% 0% round 14px)', y: 0, ease: 'none', scrollTrigger: { trigger: c, start: 'top 100%', end: 'top 55%', scrub: .3 } });
-      $('.tg', c) && gsap.from($$('.tg', c), { scale: .8, opacity: 0, duration: .5, stagger: .12, delay: .2, ease: 'back.out(2.2)', scrollTrigger: { trigger: c, start: 'top 55%' } });
     });
     // thinking: panels swing in, the prototype wipes itself in, the award text flips up word by word
     $$('.pn').forEach((n, i) => gsap.from(n, { rotationY: i ? -28 : 28, rotationX: 8, y: 90, transformPerspective: 1300, transformOrigin: i ? '100% 50%' : '0% 50%', ease: 'none', scrollTrigger: { trigger: n, start: 'top 100%', end: 'top 48%', scrub: .4 } }));
@@ -529,16 +670,7 @@ else (document.fonts ? Promise.race([document.fonts.ready, new Promise(r => setT
       ScrollTrigger.create({ trigger: '#gr', start: 'top 5%', once: true, onEnter: tidy }); } }); // nobody should scroll past an unsorted list
     const q = { p: 0 }; drawQR(0);
     const solve = () => gsap.fromTo(q, { p: 0 }, { p: 1, duration: 2.2, ease: 'power2.inOut', overwrite: true, onUpdate: () => drawQR(q.p) });
-    ScrollTrigger.create({ trigger: qc, start: 'top 75%', once: true, onEnter: solve }); qc.onclick = solve;
-    const bars = $$('#eq i');
-    const ev = gsap.timeline({ repeat: -1, repeatDelay: 1.4, yoyo: true, paused: true }).to(bars, { '--h': () => gsap.utils.random(.6, .74), duration: 1.3, stagger: .07, ease: 'back.out(1.6)' });
-    const led = $('#led');
-    const pay = () => { const last = led.lastElementChild, rows = [...led.children]; gsap.to(last, { opacity: 0, duration: .25, onComplete() { led.prepend(last);
-      gsap.fromTo(rows.slice(0, -1), { y: -76 }, { y: 0, duration: .6, ease: 'expo.out' }); gsap.fromTo(last, { y: -90, scale: .92, opacity: 0 }, { y: 0, scale: 1, opacity: 1, duration: .6, ease: 'back.out(1.5)' });
-      gsap.fromTo($('b', last), { rotationY: 0 }, { rotationY: 720, duration: 1.1, ease: 'power3.out' }); } }); };
-    let pt2 = null;
-    ScrollTrigger.create({ trigger: '#bn', start: 'top bottom', end: 'bottom top', onToggle: s => { s.isActive ? ev.play() : ev.pause(); clearInterval(pt2); if (s.isActive) pt2 = setInterval(() => !document.hidden && pay(), 1900); } });
-
+    ScrollTrigger.create({ trigger: qc, start: 'top 75%', once: true, onEnter: solve });
     // skills: direction and speed follow the scroll, rows lean into it
     const rows = $$('.rw').map((r, i) => { const t = gsap.fromTo(r, { xPercent: i % 2 ? -50 : 0 }, { xPercent: i % 2 ? 0 : -50, duration: 46 + i * 7, ease: 'none', repeat: -1 }); t.totalTime(t.duration() * 10); return t; });
     const skew = gsap.quickTo('#mq', 'skewX', { duration: .5, ease: 'power3' }); let back;
@@ -551,9 +683,9 @@ else (document.fonts ? Promise.race([document.fonts.ready, new Promise(r => setT
     gsap.from(bigCh, { yPercent: 60, scaleY: 0, transformOrigin: '50% 100%', duration: .9, stagger: .03, ease: 'back.out(1.7)', scrollTrigger: { trigger: '#big', start: 'top 74%', once: true } });
     gsap.from('.lr li', { clipPath: 'inset(0% 100% 0% 0%)', duration: .9, stagger: .1, ease: 'expo.inOut', scrollTrigger: { trigger: '.lr', start: 'top 88%', once: true } });
     gsap.set('#dBye', { x: () => $('#dBye').offsetWidth + 160 });
-    ScrollTrigger.create({ trigger: '#big', start: 'top 62%', once: true, onEnter: () => { $('#dBye').classList.add('drawn'); bye.on = true; bye.svg.style.transform = 'scaleX(-1)'; bye.act('walk'); gsap.to('#dBye', { x: 0, duration: 1.9, ease: 'none', onComplete() { bye.svg.style.transform = ''; bye.act('wave', 3200).say('Say hi!', 3000); } }); } });
+    ScrollTrigger.create({ trigger: '#big', start: 'top 62%', once: true, onEnter: () => { $('#dBye').classList.add('drawn'); bye.on = true; bye.face(-1).act('walk'); bye.busy = gsap.ticker.time + 5; gsap.to('#dBye', { x: 0, duration: 1.9, ease: 'none', onComplete() { bye.face(1).act('wave', 2600).say('Say hi!', 2600); } }); } });
 
-    return () => { clearInterval(pt2); gsap.set('#dBye', { clearProps: 'transform' }); root.classList.remove('pan', 'pin'); steps.forEach(s => s.removeAttribute('style')); cur = 0; };
+    return () => { gsap.set('#dBye', { clearProps: 'transform' }); root.classList.remove('pan', 'pin'); steps.forEach(s => s.removeAttribute('style')); cur = 0; };
   });
 
   // nav hides going down, returns going up

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Shashank Singh · Product manager</title>
-<meta name="claude:search" content="Portfolio website of Shashank Singh, a product manager for B2B SaaS and AI products in Bengaluru. Bright orange poster style built from sticky notes: a draggable pile of messy problems sorts itself into results by company. A hand-sketched character reacts along the way. Scroll through experience, a product loop, a 3D view of the Pantheon app, side projects, interactive opinions, skills and contact details.">
+<meta name="claude:search" content="Portfolio website of Shashank Singh, a product manager for B2B SaaS and AI products in Bengaluru. Bright orange poster style built from sticky notes: a draggable pile of messy problems sorts itself into results by company. A hand-sketched character kicks notes, juggles, drinks coffee and reacts along the way. Scroll through experience, a product loop, a 3D view of the Pantheon app, small working scenes for Resume Intelligence, DineFlow, PocketSky and an LLM eval harness, interactive opinions, skills and contact details.">
 <meta name="description" content="Shashank Singh is a product manager in Bengaluru with 5+ years in B2B SaaS and AI products: product discovery, roadmaps, PRDs, Agile delivery, product analytics and LLM product design.">
 <meta name="author" content="Shashank Singh">
 <meta property="og:type" content="website">
@@ -56,7 +56,7 @@ h2{font-size:clamp(38px,6vw,92px)}
 .ch{display:inline-block;will-change:transform}
 /* the sketched character */
 .doodle{position:absolute;z-index:6;width:var(--dw,120px);aspect-ratio:200/290;pointer-events:none}
-.doodle svg{width:100%;height:100%;overflow:visible;pointer-events:auto;cursor:pointer}
+.doodle svg{width:100%;height:100%;overflow:visible;pointer-events:auto;cursor:grab;touch-action:none}.doodle svg:active{cursor:grabbing}
 .doodle .ink{stroke-dasharray:1 1.2;stroke-dashoffset:0}
 .moving .doodle:not(.drawn) .ink{stroke-dashoffset:1.05}.moving .doodle:not(.drawn) .wash{opacity:0}
 .doodle.drawn .ink{transition:stroke-dashoffset 1.1s var(--io)}.doodle.drawn .wash{transition:opacity .5s ease .7s}
@@ -159,7 +159,9 @@ h2{font-size:clamp(38px,6vw,92px)}
   .sort{right:auto;left:var(--pad);top:4px}
 }
 #dHero{--dw:clamp(96px,9.4vw,150px);left:0;bottom:0}
-@media(max-width:899px){#dHero{--dw:76px;left:auto;right:calc(var(--pad) + 8px);bottom:auto;top:-26px}#dHero .bub{left:auto;right:96%;bottom:38%;border-radius:14px 14px 2px 14px;transform-origin:100% 100%}}
+#dHero.tp .bub{left:var(--bx);translate:-50% 0;bottom:101%;width:max-content;max-width:var(--bw);white-space:normal;text-align:center;border-radius:14px;transform-origin:50% 100%}
+@media(max-width:899px){#dHero{--dw:76px;left:auto;right:calc(var(--pad) + 8px);bottom:auto;top:-26px}#dHero .bub{left:auto;right:96%;bottom:38%;width:max-content;white-space:normal;max-width:max(84px,min(190px,100vw - 286px));border-radius:14px 14px 2px 14px;transform-origin:100% 100%}}
+@media(max-width:359px){#dHero .bub{right:-6px;bottom:103%;white-space:nowrap;max-width:none}}
 @media(max-width:620px){.hero h1{font-size:17.7vw;line-height:.9}.hero h1 .wd{display:block}.pile{height:600px}}
 </style>
 <section class="hero in" id="hero">
@@ -385,48 +387,95 @@ h2{font-size:clamp(38px,6vw,92px)}
 .cd h3{font-size:clamp(32px,3.5vw,56px)}
 .cd p{margin-top:12px;max-width:50ch}.cd .st{font-weight:700;margin:0 0 10px;font-size:15px}
 .cd .stack{color:inherit}
-.sc{position:relative;flex:1;min-height:270px;overflow:hidden}
-/* resume scan */
-.doc{position:absolute;left:50%;top:30px;width:min(56%,330px);translate:-50% 0;background:#fff;border-radius:10px;padding:26px;display:grid;align-content:start;gap:11px;transform:rotate(-4deg)}
-.doc i{height:11px;border-radius:6px;background:#e4dcd8;width:var(--w);position:relative;overflow:hidden}
-.doc i.k::after{content:"";position:absolute;inset:0;background:var(--hot);border-radius:6px}
-.doc u{position:absolute;left:-7%;right:-7%;top:0;height:5px;border-radius:5px;background:var(--ink)}
-.tg{position:absolute;padding:8px 14px;background:var(--ink);color:#fff;border-radius:99px;font-size:15px;font-weight:650;white-space:nowrap}
-.moving .doc u{animation:scan 5s var(--io) infinite alternate}
-.moving .doc i.k::after{animation:f1 5s linear infinite alternate;transform-origin:0 50%}.moving .doc i:nth-child(6)::after{animation-name:f2}.moving .doc i:nth-child(8)::after{animation-name:f3}
-@keyframes scan{0%{transform:translateY(8px)}100%{transform:translateY(205px)}}
-@keyframes f1{0%,22%{transform:scaleX(0)}38%,100%{transform:none}}@keyframes f2{0%,46%{transform:scaleX(0)}60%,100%{transform:none}}@keyframes f3{0%,64%{transform:scaleX(0)}80%,100%{transform:none}}
-/* payments */
-.led{position:absolute;inset:34px 10% auto;display:grid;gap:12px}
-.led div{display:flex;align-items:center;gap:14px;background:#fff;border-radius:12px;padding:12px 16px;height:64px}
-.led b{width:40px;height:40px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:20px;flex:none}
-.led i{height:10px;border-radius:5px;background:#e4dcd8;flex:0 0 var(--w)}.led i:last-child{margin-left:auto;background:var(--ink);flex-basis:46px}
+.sc{position:relative;flex:1;min-height:clamp(300px,26vw,390px);overflow:hidden}
+/* every scene is drawn on a 440 x 300 stage and scaled to its card (--k from app.js) */
+.stg{position:absolute;left:50%;top:50%;width:440px;height:300px;margin:-150px 0 0 -220px;transform:scale(var(--k,1));font-weight:650;font-size:15px;line-height:1.25;cursor:pointer;user-select:none;-webkit-user-select:none}
+.stg>*{position:absolute}.stg svg{display:block}
+.pp{background:#fff;border-radius:10px}
+/* resume */
+.rz .dc{width:122px;height:178px;top:40px;padding:36px 13px 0;overflow:hidden}.rz .d1{left:6px;rotate:-4deg}.rz .d2{right:6px;rotate:4deg}
+.dc b{position:absolute;left:13px;top:10px;font-size:15px;font-weight:800}
+.dc i{display:block;height:8px;border-radius:5px;margin-bottom:9.5px;background:#e4dcd8;width:var(--w);overflow:hidden}.dc i.k::after{content:"";display:block;height:100%;border-radius:5px;background:var(--c,var(--hot));transform:scaleX(var(--f,1));transform-origin:0 50%}
+.dc u{position:absolute;left:0;right:0;top:32px;height:4px;background:var(--ink);opacity:0}
+.rz .ln{inset:0;width:440px;height:300px;fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round}
+.rz .rg{left:166px;top:74px;width:108px;height:108px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-content:center;text-align:center}
+.rg b{font-size:39px;font-weight:850;letter-spacing:-.05em;line-height:.95;font-variant-numeric:tabular-nums}.rg small{font-size:13px;font-weight:600}
+.rg svg{position:absolute;inset:-9px;width:126px;height:126px;transform:rotate(-90deg);fill:none;stroke-width:8;stroke-linecap:round;stroke:var(--hot)}
+.rz .md{left:50%;top:10px;translate:-50% 0;white-space:nowrap;background:#fff;border-radius:99px;padding:7px 14px;font-size:14px;display:flex;gap:7px;align-items:center}.md i{width:10px;height:10px;border-radius:50%;background:var(--g,#1f9d55);flex:none}
+.rz .cs{left:0;right:0;bottom:6px;display:flex;justify-content:center;gap:7px}.cs span{background:var(--ink);color:#fff;border-radius:99px;padding:8px 13px;font-size:14px;white-space:nowrap}.cs span:first-child{background:var(--hot);color:var(--ink)}
+/* dineflow */
+.df .qb{left:4px;top:36px;width:164px;height:164px;padding:7px}#qr{width:100%;height:100%;border-radius:6px}
+.df .qb::before{content:"";position:absolute;inset:-9px;border-radius:16px;--b:var(--ink) 0 26px,transparent 0 calc(100% - 26px),var(--ink) 0;background:linear-gradient(90deg,var(--b)) 0 0/100% 5px no-repeat,linear-gradient(90deg,var(--b)) 0 100%/100% 5px no-repeat,linear-gradient(var(--b)) 0 0/5px 100% no-repeat,linear-gradient(var(--b)) 100% 0/5px 100% no-repeat}
+.df .sl{left:0;top:42px;width:172px;height:5px;border-radius:5px;background:var(--hot);opacity:0}
+.df .sb{left:206px;top:14px;width:226px;height:16px;border-radius:99px;background:var(--ink);z-index:3}
+.df .tw{left:216px;top:22px;width:206px;height:212px;overflow:hidden}
+.tk{background:#fff;padding:20px 16px 22px;height:206px;position:relative;-webkit-mask:linear-gradient(#000 0 0) 0 0/100% calc(100% - 7px) no-repeat,conic-gradient(from -45deg at 50% 100%,#000 90deg,#0000 0) 0 100%/14px 7.5px repeat-x;mask:linear-gradient(#000 0 0) 0 0/100% calc(100% - 7px) no-repeat,conic-gradient(from -45deg at 50% 100%,#000 90deg,#0000 0) 0 100%/14px 7.5px repeat-x}
+.tk h4{font-size:17px;font-weight:800;border-bottom:2.5px dashed var(--ink);padding-bottom:9px;margin-bottom:8px;display:flex;justify-content:space-between}
+.tk p{margin:0!important;display:flex;justify-content:space-between;align-items:center;font-size:15px;height:29px;max-width:none}.tk p i{width:20px;height:20px;border:2.5px solid var(--ink);border-radius:6px;display:grid;place-items:center}.tk p svg{width:13px;height:13px;fill:var(--ink);transform:scale(var(--on,1))}
+.tk em{position:absolute;right:12px;bottom:19px;font:800 21px var(--f);font-stretch:112%;color:#c4260b;border:3.5px solid #c4260b;border-radius:8px;padding:2px 9px;transform:rotate(-9deg);background:#fff}
+.df .bl2{left:180px;top:104px;width:44px;height:44px;border-radius:50%;background:var(--hot);display:grid;place-items:center;z-index:4}.bl2 svg{width:25px;height:25px;fill:var(--ink)}
+.df .pg{left:18px;right:18px;top:270px;height:5px;border-radius:9px;background:rgba(26,16,12,.2)}.pg b{position:absolute;inset:0;border-radius:9px;background:var(--ink);transform:scaleX(var(--p,1));transform-origin:0 50%}
+.pg span{position:absolute;top:-31px;translate:-50% 0;white-space:nowrap;font-size:15px;opacity:.65;transition:opacity .3s ease}.pg span::after{content:"";position:absolute;left:50%;top:25px;width:17px;height:17px;margin-left:-8.5px;border-radius:50%;background:var(--y);border:4px solid var(--ink);transition:background-color .25s ease,transform .35s var(--out)}.pg span.on{opacity:1}.pg span.on::after{background:var(--ink)}.pg span.cur::after{transform:scale(1.35);background:var(--hot)}
+/* pocketsky */
+.ps .tl{left:10px;top:92px;width:164px;height:164px;border-radius:38px;background:linear-gradient(#2f6bff,#6ba0ff);overflow:hidden}
+.tl svg{position:absolute;inset:0;width:100%;height:100%}.tl .ry{stroke:#ffe27a;stroke-width:1.7;stroke-linecap:round}
+.ps .sm{left:0;top:8px;width:196px;background:#fff;border-radius:16px 16px 16px 4px;padding:10px 13px;font-size:14px;z-index:3}.sm b{display:block;font-size:13px;font-weight:600;color:var(--soft)}
+.ps .ph{right:4px;top:0;width:218px;height:300px;border-radius:34px;background:#f4f6fb;border:7px solid var(--ink);overflow:hidden;padding:15px 11px 0}
+.ph::before{content:"";position:absolute;left:50%;top:7px;width:58px;height:7px;margin-left:-29px;border-radius:9px;background:var(--ink)}
+.ph h4{font-size:14px;font-weight:600;color:#515154;margin-top:7px}.ph h5{font-size:31px;font-weight:850;letter-spacing:-.04em;line-height:1.1;margin-bottom:9px;font-variant-numeric:tabular-nums}
+.ph .r{position:absolute;left:11px;right:11px;top:0;height:50px;display:grid;grid-template-columns:34px 1fr auto;gap:9px;align-items:center;background:#fff;border-radius:14px;padding:0 10px 0 8px;font-size:14px}
+.r>i{width:34px;height:34px;border-radius:11px;background:var(--c);display:grid;place-items:center}.r svg{width:19px;height:19px;fill:var(--ink)}.r small{display:block;font-size:13px;font-weight:500;color:#515154}.r>b{font-variant-numeric:tabular-nums}
+.ps .cn{left:76px;top:150px;width:32px;height:32px;border-radius:50%;background:#ffc928;border:3px solid var(--ink);display:grid;place-items:center;font-weight:850;font-size:17px;z-index:5;opacity:0}
 /* evals */
-.eq{position:absolute;inset:40px 8% 0;display:flex;align-items:flex-end;gap:2%}
-.eq i{flex:1;height:100%;background:var(--ink);border-radius:8px 8px 0 0;transform:scaleY(var(--h));transform-origin:50% 100%}
-.eq u{position:absolute;left:-3%;right:-3%;bottom:62%;border-top:4px dashed var(--hot)}
-#qr{position:absolute;left:50%;top:50%;translate:-50% -50%;width:min(64%,290px);aspect-ratio:1;border-radius:12px;cursor:pointer}
+.ev .mt2{left:4px;top:8px;width:172px}.mt2 p{margin:0 0 9px!important;font-size:15px;max-width:none}.mt2 i{display:block;height:11px;border-radius:9px;margin-top:4px;background:rgba(26,16,12,.18);overflow:hidden}.mt2 i::after{content:"";display:block;height:100%;border-radius:9px;background:var(--ink);transform:scaleX(var(--v));transform-origin:0 50%}
+.ev .gt{left:190px;top:16px;width:128px;height:222px;border:9px solid var(--ink);border-bottom:0;border-radius:20px 20px 0 0}
+.ev .sr{left:204px;top:30px;width:100px;height:62px;border-radius:9px;background:var(--ink);color:var(--y);display:grid;place-items:center;font-size:40px;font-weight:850;letter-spacing:-.05em;font-variant-numeric:tabular-nums;z-index:3}
+.ev .bm{left:206px;top:92px;width:96px;height:136px;background:linear-gradient(var(--y),rgba(255,216,77,.12));clip-path:polygon(30% 0,70% 0,100% 100%,0 100%);opacity:0}
+.ev .an{left:203px;top:136px;width:102px;height:88px;padding:11px 11px 0;z-index:2}.an b{font-size:14.5px;font-weight:800;white-space:nowrap}.an i{display:block;height:7px;border-radius:5px;background:#e4dcd8;margin-top:7px;width:var(--w)}
+.an em{position:absolute;right:-9px;top:-13px;font:800 15px var(--f);background:#1f9d55;color:#fff;border-radius:99px;padding:4px 11px;transform:rotate(7deg)}.an em.no{background:#c4260b}
+.ev .bt{left:-60px;right:-60px;top:226px;height:20px;border-radius:99px;background:var(--ink) repeating-linear-gradient(90deg,transparent 0 24px,#fff 24px 32px) var(--bx,0) 50%/32px 4px repeat-x}
+.ev .wl{left:-40px;right:-40px;top:254px;height:16px;background:radial-gradient(circle 8px,var(--ink) 96%,transparent) 0 0/44px 16px repeat-x}
+#dEval{--dw:112px;left:326px;top:134px}#dEval .bub{left:auto;right:-4%;bottom:99%;font-size:17px}
 @media(max-width:899px){.cd{grid-column:1/-1;min-height:480px}}
 </style>
 <section class="pj in" id="projects">
   <h2 data-j style="max-width:13ch">More things I build on my own time</h2>
   <div class="bn" id="bn">
     <article class="cd" style="--c:var(--p);--k:7">
-      <div class="sc" aria-hidden="true"><div class="doc"><i style="--w:52%"></i><i style="--w:100%"></i><i class="k" style="--w:78%"></i><i style="--w:92%"></i><i style="--w:40%"></i><i class="k" style="--w:88%"></i><i style="--w:100%"></i><i class="k" style="--w:64%"></i><u></u></div>
-        <span class="tg" style="left:6%;top:22%">Skill gaps</span><span class="tg" style="right:5%;top:15%">Keyword coverage</span><span class="tg" style="left:10%;top:68%">Tone</span><span class="tg" style="right:8%;top:60%">ATS fit</span></div>
-      <div class="tx"><p class="st">Shipped</p><h3>AI Resume Analyser</h3><p>Drop in a resume and a job description. It runs on Llama and Mistral and comes back with skill gaps, keyword coverage, tone and ATS fit.</p><p class="stack"><span>Llama</span><span>Mistral</span><span>Prompt design</span></p></div>
+      <div class="sc"><div class="stg rz" id="rz" role="img" aria-label="A resume and a job description are compared. When one AI model is busy the next takes over, and a match score comes back.">
+        <div class="pp dc d1"><b>Resume</b><i style="--w:58%"></i><i class=k style="--w:100%;--c:#ffd84d"></i><i style="--w:82%"></i><i class=k style="--w:94%;--c:#a5d5ff"></i><i style="--w:66%"></i><i style="--w:100%"></i><i class=k style="--w:74%;--c:#d6caff"></i><i style="--w:90%"></i><u></u></div><div class="pp dc d2"><b>Job</b><i class=k style="--w:80%;--c:#ffd84d"></i><i style="--w:100%"></i><i style="--w:62%"></i><i class=k style="--w:92%;--c:#a5d5ff"></i><i style="--w:100%"></i><i class=k style="--w:76%;--c:#d6caff"></i><i style="--w:88%"></i><i class=k style="--w:70%;--c:#ff5b22"></i><u></u></div>
+        <svg class="ln" viewBox="0 0 440 300"><path d="M124 97C150 92 150 82 176 100"/><path d="M124 131C146 134 150 128 170 128"/><path d="M124 178C148 184 152 170 178 160"/><path d="M316 82C292 78 290 84 266 98"/><path d="M316 131C294 134 290 128 272 128"/><path d="M316 166C294 172 290 168 264 160"/></svg>
+        <div class="rg"><svg viewBox="0 0 126 126"><circle cx="63" cy="63" r="58"/></svg><b>86</b><small>match</small></div>
+        <div class="md"><i></i><span>Mistral is on it</span></div>
+        <div class="cs"><span>Skill gaps</span><span>Keywords</span><span>Tone</span><span>ATS fit</span></div>
+      </div></div>
+      <div class="tx"><p class="st">Shipped</p><h3>Resume Intelligence</h3><p>An AI resume analyser. Drop in a resume and a job description. It runs on Llama and Mistral, moves to another model when one is busy, and comes back with a match score, skill gaps, keyword coverage, tone and ATS fit.</p><p class="stack"><span>FastAPI</span><span>Model fallback</span><span>Prompt design</span></p></div>
     </article>
     <article class="cd" style="--c:var(--y);--k:5">
-      <div class="sc"><canvas id="qr" width="580" height="580" role="img" aria-label="QR code that opens Shashank's LinkedIn profile"></canvas></div>
-      <div class="tx"><p class="st">Building</p><h3>DineFlow</h3><p>QR ordering for restaurants, with inventory and demand forecasting next. This code is real: scan it for my LinkedIn.</p></div>
+      <div class="sc"><div class="stg df" id="df">
+        <div class="pp qb"><canvas id="qr" width="580" height="580" role="img" aria-label="QR code that opens Shashank's LinkedIn profile"></canvas></div><div class="sl"></div>
+        <div class="sb"></div><div class="tw"><div class="tk"><h4><span>Table 7</span><span>#042</span></h4><p>Paneer tikka &times;2 <i><svg viewBox="0 0 256 256"><path d="M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z"/></svg></i></p><p>Garlic naan &times;3 <i><svg viewBox="0 0 256 256"><path d="M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z"/></svg></i></p><p>Masala soda &times;2 <i><svg viewBox="0 0 256 256"><path d="M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z"/></svg></i></p><em>Served</em></div></div>
+        <div class="bl2"><svg viewBox="0 0 256 256"><path d="M224,71.1a8,8,0,0,1-10.78-3.42,94.13,94.13,0,0,0-33.46-36.91,8,8,0,1,1,8.54-13.54,111.46,111.46,0,0,1,39.12,43.09A8,8,0,0,1,224,71.1ZM35.71,72a8,8,0,0,0,7.1-4.32A94.13,94.13,0,0,1,76.27,30.77a8,8,0,1,0-8.54-13.54A111.46,111.46,0,0,0,28.61,60.32,8,8,0,0,0,35.71,72Zm186.1,103.94A16,16,0,0,1,208,200H167.2a40,40,0,0,1-78.4,0H48a16,16,0,0,1-13.79-24.06C43.22,160.39,48,138.28,48,112a80,80,0,0,1,160,0C208,138.27,212.78,160.38,221.81,175.94ZM150.62,200H105.38a24,24,0,0,0,45.24,0Z"/></svg></div>
+        <div class="pg"><b></b><span class="on" style="left:4%">Scan</span><span class="on" style="left:33%">Order</span><span class="on" style="left:66%">Kitchen</span><span class="on cur" style="left:95%">Served</span></div>
+      </div></div>
+      <div class="tx"><p class="st">Building</p><h3>DineFlow</h3><p>QR ordering for restaurants. Diners scan and order, the kitchen sees it live, and waiters get a ping when it's ready. Inventory and demand forecasting are next. This code is real: scan it for my LinkedIn.</p><p class="stack"><span>React</span><span>Node</span><span>Live kitchen display</span></p></div>
     </article>
     <article class="cd" style="--c:var(--s);--k:5">
-      <div class="sc" aria-hidden="true"><div class="led" id="led"><div><b>&#8377;</b><i style="--w:34%"></i><i></i></div><div><b>&#8377;</b><i style="--w:48%"></i><i></i></div><div><b>&#8377;</b><i style="--w:28%"></i><i></i></div></div></div>
-      <div class="tx"><p class="st">Building</p><h3>Payment tracker</h3><p>Logs payments on its own from shortcut-triggered messages, so spending gets recorded without me typing it in. I'm getting it ready for the App Store and Play Store.</p></div>
+      <div class="sc"><div class="stg ps" id="ps" role="img" aria-label="Bank messages drop into the PocketSky pocket and come out as sorted expenses. Sample amounts.">
+        <div class="tl"><svg viewBox="0 0 64 64"><g class="ry"><line x1="32" y1="13.4" x2="32" y2="10.6" transform="rotate(0 32 27)"/><line x1="32" y1="13.4" x2="32" y2="10.6" transform="rotate(30 32 27)"/><line x1="32" y1="13.4" x2="32" y2="10.6" transform="rotate(60 32 27)"/><line x1="32" y1="13.4" x2="32" y2="10.6" transform="rotate(90 32 27)"/><line x1="32" y1="13.4" x2="32" y2="10.6" transform="rotate(120 32 27)"/><line x1="32" y1="13.4" x2="32" y2="10.6" transform="rotate(150 32 27)"/><line x1="32" y1="13.4" x2="32" y2="10.6" transform="rotate(180 32 27)"/><line x1="32" y1="13.4" x2="32" y2="10.6" transform="rotate(210 32 27)"/><line x1="32" y1="13.4" x2="32" y2="10.6" transform="rotate(240 32 27)"/><line x1="32" y1="13.4" x2="32" y2="10.6" transform="rotate(270 32 27)"/><line x1="32" y1="13.4" x2="32" y2="10.6" transform="rotate(300 32 27)"/><line x1="32" y1="13.4" x2="32" y2="10.6" transform="rotate(330 32 27)"/></g><circle class="sun" cx="32" cy="27" r="10" fill="#ffc928"/><path d="M13 29.5Q32 35.5 51 29.5V41c0 8.5-8 13.6-19 16-11-2.4-19-7.5-19-16z" fill="#fff"/><path d="M18 35.6Q32 40 46 35.6" fill="none" stroke="#2f6bff" stroke-width="1.6" stroke-dasharray=".1 4.2" stroke-linecap="round"/><path class="cl" d="M43.5 13.2a3.6 3.6 0 0 1 6.9-.9 2.9 2.9 0 0 1 1.1 5.6h-7.6a2.4 2.4 0 0 1-.4-4.7z" fill="#fff"/></svg></div>
+        <div class="sm"><b>Bank message</b><span>&#8377;450 paid to Swiggy</span></div><div class="cn">&#8377;</div>
+        <div class="ph"><h4>Spent today</h4><h5>&#8377;<span>1,310</span></h5><div class="r" style="--c:#ffe5d8;transform:translateY(88px)"><i><svg viewBox="0 0 256 256"><path d="M216,40V224a8,8,0,0,1-16,0V176H152a8,8,0,0,1-8-8,268.75,268.75,0,0,1,7.22-56.88c9.78-40.49,28.32-67.63,53.63-78.47A8,8,0,0,1,216,40Zm-96.11-1.31a8,8,0,1,0-15.78,2.63L111.89,88H88V40a8,8,0,0,0-16,0V88H48.11l7.78-46.68a8,8,0,1,0-15.78-2.63l-8,48A8.17,8.17,0,0,0,32,88a48.07,48.07,0,0,0,40,47.32V224a8,8,0,0,0,16,0V135.32A48.07,48.07,0,0,0,128,88a8.17,8.17,0,0,0-.11-1.31Z"/></svg></i><span>Swiggy<small>Food</small></span><b>&#8377;450</b></div><div class="r" style="--c:#dfedff;transform:translateY(144px)"><i><svg viewBox="0 0 256 256"><path d="M240,104H229.2L201.42,41.5A16,16,0,0,0,186.8,32H69.2a16,16,0,0,0-14.62,9.5L26.8,104H16a8,8,0,0,0,0,16h8v80a16,16,0,0,0,16,16H64a16,16,0,0,0,16-16v-8h96v8a16,16,0,0,0,16,16h24a16,16,0,0,0,16-16V120h8a8,8,0,0,0,0-16ZM80,152H56a8,8,0,0,1,0-16H80a8,8,0,0,1,0,16Zm120,0H176a8,8,0,0,1,0-16h24a8,8,0,0,1,0,16ZM44.31,104,69.2,48H186.8l24.89,56Z"/></svg></i><span>Uber<small>Travel</small></span><b>&#8377;200</b></div><div class="r" style="--c:#fff2c2;transform:translateY(200px)"><i><svg viewBox="0 0 256 256"><path d="M208,80H32a8,8,0,0,0-8,8v48a96.3,96.3,0,0,0,32.54,72H32a8,8,0,0,0,0,16H208a8,8,0,0,0,0-16H183.46a96.59,96.59,0,0,0,27-40.09A40,40,0,0,0,248,128v-8A40,40,0,0,0,208,80Zm24,48a24,24,0,0,1-17.2,23,95.78,95.78,0,0,0,1.2-15V97.38A24,24,0,0,1,232,120ZM112,56V24a8,8,0,0,1,16,0V56a8,8,0,0,1-16,0Zm32,0V24a8,8,0,0,1,16,0V56a8,8,0,0,1-16,0ZM80,56V24a8,8,0,0,1,16,0V56a8,8,0,0,1-16,0Z"/></svg></i><span>Chai<small>Food</small></span><b>&#8377;20</b></div><div class="r" style="--c:#dcf5e6;transform:translateY(256px)"><i><svg viewBox="0 0 256 256"><path d="M238,82.73A8,8,0,0,0,232,80H187.63L134,18.73a8,8,0,0,0-12,0L68.37,80H24a8,8,0,0,0-7.93,9.06L31.14,202.12A16.06,16.06,0,0,0,47,216H209a16.06,16.06,0,0,0,15.86-13.88L239.93,89.06A8,8,0,0,0,238,82.73ZM81.6,184a7.32,7.32,0,0,1-.81,0,8,8,0,0,1-8-7.2l-5.6-56a8,8,0,0,1,15.92-1.6l5.6,56A8,8,0,0,1,81.6,184Zm54.4-8a8,8,0,0,1-16,0V120a8,8,0,0,1,16,0ZM89.63,80,128,36.15,166.37,80Zm99.13,40.8-5.6,56a8,8,0,0,1-7.95,7.2,7.32,7.32,0,0,1-.81,0,8,8,0,0,1-7.16-8.76l5.6-56a8,8,0,0,1,15.92,1.6Z"/></svg></i><span>Groceries<small>Home</small></span><b>&#8377;640</b></div></div>
+      </div></div>
+      <div class="tx"><p class="st">Building</p><h3>PocketSky</h3><p>A budgeting app for India that logs payments on its own. Bank messages become sorted expenses, or you just say "Swiggy 450, Uber 200 yesterday". I'm getting it ready for the App Store and Play Store.</p><p class="stack"><span>iOS and Android</span><span>Cloudflare</span><span>Voice AI</span></p></div>
     </article>
     <article class="cd" style="--c:var(--l);--k:7">
-      <div class="sc" aria-hidden="true"><div class="eq" id="eq"></div></div>
-      <div class="tx"><p class="st">Planning</p><h3>Eval harness</h3><p>A way to score Pantheon's persona quality instead of eyeballing it.</p></div>
+      <div class="sc"><div class="stg ev" id="ev">
+        <div class="mt2"><p>Accurate<i style="--v:.92"></i></p><p>On tone<i style="--v:.84"></i></p><p>Safe<i style="--v:.96"></i></p></div>
+        <div class="gt"></div><div class="sr">9.1</div><div class="bm"></div><div class="wl"></div><div class="bt"></div>
+        <div class="pp an"><b>Chatbot</b><i style="--w:100%"></i><i style="--w:86%"></i><i style="--w:60%"></i><em>Pass</em></div>
+        <div id="dEval"></div>
+      </div></div>
+      <div class="tx"><p class="st">Planning</p><h3>Eval harness</h3><p>For anyone building with LLMs. It scores your AI's answers for accuracy, tone and safety instead of leaving you to eyeball them, and sends the weak ones back. Pantheon's personas go first.</p><p class="stack"><span>LLM evals</span><span>Guardrails</span><span>Quality scoring</span></p></div>
     </article>
   </div>
 </section>
