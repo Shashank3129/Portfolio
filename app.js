@@ -66,7 +66,7 @@ if (!still) {
   lenis.on('scroll', ScrollTrigger.update);
   gsap.ticker.add(t => lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0);
 }
-const goTo = y => lenis ? lenis.scrollTo(y, { duration: 1.3, easing: t => 1 - Math.pow(1 - t, 4) }) : scrollTo(0, y);
+const goTo = y => lenis ? lenis.resize() || lenis.scrollTo(y, { duration: 1.3, easing: t => 1 - Math.pow(1 - t, 4) }) : scrollTo(0, y);
 let panST = null;
 const jobY = i => { const x = jobs[i].offsetLeft, max = $('#tr').scrollWidth - innerWidth; return panST.start + x / max * (panST.end - panST.start); };
 const yOf = id => {
@@ -576,6 +576,6 @@ else (document.fonts ? Promise.race([document.fonts.ready, new Promise(r => setT
     ['pointerup', 'pointercancel'].forEach(t => v.addEventListener(t, () => { if (s) { s = null; gsap.to(o, { rotationY: 0, rotationX: 0, duration: 1.2, ease: 'elastic.out(1,.5)', overwrite: true }); } })); }
 
   ScrollTrigger.refresh();
-  if (location.hash) { const y = yOf(location.hash.slice(1)); if (y != null) setTimeout(() => lenis.scrollTo(y, { immediate: true }), 60); }
+  if (location.hash) { const y = yOf(location.hash.slice(1)); if (y != null) setTimeout(() => { lenis.resize(); lenis.scrollTo(yOf(location.hash.slice(1)), { immediate: true, force: true }); }, 120); } // pinned sections changed the page height, so measure again first
 });
 }
