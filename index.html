@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Shashank Singh · Product manager</title>
-<meta name="claude:search" content="Portfolio website of Shashank Singh, a product manager for B2B SaaS and AI products in Bengaluru. Bright orange poster style built from sticky notes: a pile of messy problems sorts itself into results by company, and each note opens to show what changed. A hand-sketched character kicks notes, juggles, drinks coffee and reacts along the way. Scroll through experience, a product loop, a 3D view of the Pantheon app, small working scenes for Resume Intelligence, DineFlow, PocketSky and an LLM eval harness, interactive opinions, skills and contact details.">
+<meta name="claude:search" content="Portfolio website of Shashank Singh, a product manager for B2B SaaS and AI products in Bengaluru. Bright orange poster style built from sticky notes: a pile of messy problems sorts itself into results by company, and each note opens to show what changed. A hand-sketched Shashank kicks notes, juggles, drinks coffee and reacts along the way. Scroll through experience, a product loop, a 3D view of the Pantheon app, small working scenes for Resume Intelligence, DineFlow, PocketSky and an LLM eval harness, interactive opinions, skills and contact details.">
 <meta name="description" content="Shashank Singh is a product manager in Bengaluru with 5+ years in B2B SaaS and AI products: product discovery, roadmaps, PRDs, Agile delivery, product analytics and LLM product design.">
 <meta name="author" content="Shashank Singh">
 <meta property="og:type" content="website">
@@ -54,7 +54,7 @@ h2{font-size:clamp(38px,6vw,92px)}
 .btn:active{transform:scale(.96)}
 @media(hover:hover) and (pointer:fine){.btn:hover .ic{transform:translateX(5px)}.btn.up:hover .ic{transform:translate(3px,-3px)}.btn:hover{background:#fff;color:var(--ink)}.btn.alt:hover{background:var(--ink);color:#fff;box-shadow:none}}
 .ch{display:inline-block;will-change:transform}
-/* the sketched character */
+/* Shashank, sketched */
 .doodle{position:absolute;z-index:6;width:var(--dw,120px);aspect-ratio:200/290;pointer-events:none}
 .doodle svg{width:100%;height:100%;overflow:visible;pointer-events:auto;cursor:grab;touch-action:pan-y}.doodle svg:active{cursor:grabbing}
 .doodle .ink{stroke-dasharray:1 1.2;stroke-dashoffset:0}
@@ -69,7 +69,7 @@ h2{font-size:clamp(38px,6vw,92px)}
 /* a section pours over the next one, then its edge flattens */
 .cv{position:absolute;left:-10vw;right:-10vw;top:-1px;height:min(16vh,120px);background:var(--k,var(--y));border-radius:0 0 50% 50%/0 0 100% 100%;transform-origin:50% 0;transform:scaleY(0);pointer-events:none}
 /* tall sections that hold still while they play: plain sticky, so phones never jump */
-.stick{position:relative;background:var(--k)}.pin .stick{height:calc(var(--len)*1vh);height:calc(var(--len)*1svh)}.pin .stick>section{position:sticky;top:0}
+.stick{position:relative;background:var(--k)}.pin .stick{height:calc(var(--len)*1vh);height:calc(var(--len)*1svh)}.pin .stick>section{position:sticky;top:0;height:100vh;height:100svh}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .still *,.still *::before,.still *::after{animation:none!important;transition:none!important}
 </style>
@@ -198,14 +198,16 @@ h2{font-size:clamp(38px,6vw,92px)}
 .about{position:relative;overflow:clip;background:var(--paper);padding-block:clamp(90px,17vh,190px) clamp(80px,13vh,150px)}
 .stmt{font-size:clamp(29px,4.5vw,70px);line-height:1.14;font-weight:680;font-stretch:108%;letter-spacing:-.03em;max-width:24ch;text-wrap:pretty}
 .stmt mark{color:inherit;background:linear-gradient(var(--c),var(--c)) no-repeat 0 62%/var(--w,100%) 78%;border-radius:.12em;padding:0 .1em;margin:0 -.1em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.pin .about{padding-block:0}.pin .stmt{font-size:clamp(27px,min(4.5vw,7.4svh),84px);max-width:27ch}.pin .stmt,.pin .stats{position:absolute;left:var(--pad);right:var(--pad);top:calc(50% + 24px);translate:0 -50%;margin:0}
 .stats{display:grid;grid-template-columns:1.1fr .8fr 1.5fr;gap:clamp(20px,4vw,64px);align-items:end;margin-top:clamp(70px,13vh,150px)}
 .stats .od{display:flex;overflow-x:visible!important;font-size:clamp(84px,14.5vw,236px);font-weight:850;font-stretch:112%;line-height:.86;letter-spacing:-.06em;overflow-y:clip;height:.92em;font-variant-numeric:tabular-nums}
 .od .d{display:block;height:.92em;overflow-y:clip;overflow-x:visible;letter-spacing:0;margin-right:-.03em}.od .d i{display:block;font-style:normal;height:.92em;line-height:.92em}
 .on4{position:relative}#dAbout{--dw:clamp(56px,8vw,124px);left:0;bottom:calc(100% - .1em)}#dAbout .bub{background:var(--ink);color:#fff}
 .od>s{text-decoration:none;color:var(--hot);line-height:.92em}
 .stats p{margin-top:16px;max-width:26ch;color:var(--soft);font-weight:500}
-@media(max-width:760px){.stats{grid-template-columns:1fr 1fr;row-gap:48px}.stats>div:last-child{grid-column:1/-1}.stats .od{font-size:clamp(96px,27vw,200px)}}
+@media(max-width:760px){.stats{grid-template-columns:1fr 1fr;row-gap:48px}.pin .stats{row-gap:34px;top:calc(50% + 50px)}.stats>div:last-child{grid-column:1/-1}.stats .od{font-size:clamp(96px,27vw,200px)}}
 </style>
+<div class="stick" style="--k:var(--paper);--len:270">
 <section class="about in" id="about">
   <div class="cv" style="--k:var(--hot)" aria-hidden="true"></div>
   <p class="stmt" id="stmt">I've spent five years turning messy problems into software people use. I own the whole loop: <mark style="--c:var(--y)">discovery</mark>, <mark style="--c:var(--p)">specs</mark>, <mark style="--c:var(--s)">engineering tradeoffs</mark> and the <mark style="--c:var(--l)">numbers after launch</mark>. Lately that means AI. I've shipped <mark style="--c:var(--y)">two LLM products on my own</mark>, prompts, evals and fallbacks included.</p>
@@ -215,6 +217,7 @@ h2{font-size:clamp(38px,6vw,92px)}
     <div><div class="od" data-od="130" data-plus role="img" aria-label="130+"></div><p>AI personas I designed for Pantheon, my side project</p></div>
   </div>
 </section>
+</div>
 
 <!-- EXPERIENCE -->
 <style>
@@ -245,18 +248,26 @@ h2{font-size:clamp(38px,6vw,92px)}
 @media(max-width:899px){.v.cw{font-size:clamp(19px,5vw,40px)!important}}
 .tabs{display:none}
 @media(max-width:899px){.jb{grid-template-columns:minmax(0,1fr)}.job{border-radius:var(--r) var(--r) 0 0}}
-@media(max-width:520px){.ms{gap:12px}.ms p{font-size:14px;overflow-wrap:break-word}.ms .v{font-size:clamp(24px,8.2vw,40px)}}
-/* wide screens: the row slides sideways while the section is pinned */
-.pan .xp{height:100vh;height:100svh}
-.pan .tr{display:flex;width:max-content;height:100%;will-change:transform}
-.pan .xi{width:min(56vw,860px)}.pan .job{width:100vw;height:100%;position:relative;padding-top:96px;padding-bottom:104px}
-.pan .tabs{position:absolute;z-index:5;left:var(--pad);right:var(--pad);bottom:22px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.tabs button{container-type:inline-size;position:relative;min-height:48px;text-align:left;font-weight:700;display:flex;justify-content:space-between;align-items:center;padding:0 18px;border-radius:99px;background:#fff;color:var(--ink);overflow:hidden;transition:transform .16s var(--out)}
-.tabs button:active{transform:scale(.98)}
-.tabs small{font-size:14px;font-weight:500;white-space:nowrap}@container(max-width:225px){.tabs small{display:none}}.tabs span,.tabs small{position:relative;z-index:1;mix-blend-mode:normal}
-.tabs i{position:absolute;inset:0;background:var(--hot);transform:scaleX(0);transform-origin:0 50%}
-@media(max-height:740px){.pan .job h3{font-size:clamp(58px,11vw,150px)}.pan .viz{height:70px}}
+@media(max-width:520px){.ms{gap:12px}.ms p{font-size:14px;overflow-wrap:break-word;hyphens:auto}.ms .v{font-size:clamp(24px,8.2vw,40px)}}
+.rl,#dRail{display:none}
+/* one screen, four jobs: each colour opens up from under Shashank's feet as he walks the line */
+.pin .xp{--rh:calc(var(--dw)*1.45 + 54px);--dw:clamp(56px,10.5svh,104px);background:var(--hot)}
+.pin .xi,.pin .job{position:absolute;inset:0;border-radius:0}.pin .xi{background:var(--hot);color:var(--ink);justify-content:center;padding-bottom:var(--rh)}.pin .xi p{color:var(--ink);font-weight:560}.pin .xi h2{font-size:clamp(44px,9vw,150px)}
+.pin .job{padding:96px var(--pad) calc(var(--rh) + 44px);clip-path:circle(0 at 0 100%)}
+.pin .job h3{font-size:min(14.2vw,25svh)}.pin .viz{height:clamp(60px,13svh,128px)}
+.pin .rl{display:block;position:absolute;z-index:5;left:0;right:0;bottom:49px;height:5px;background:rgba(26,16,12,.2)}.rl i{display:block;height:100%;background:var(--ink);transform:scaleX(0);transform-origin:0 50%}
+.pin .tabs{position:absolute;z-index:6;left:0;right:0;bottom:4px;display:grid;grid-template-columns:repeat(4,1fr)}
+.tabs button{position:relative;min-height:62px;padding-top:26px;font-weight:700;font-size:clamp(14px,1.3vw,18px);text-align:center;white-space:nowrap;opacity:.62;transition:opacity .3s ease}.tabs button.on{opacity:1}
+.tabs button::before{content:"";position:absolute;left:50%;top:7px;width:17px;height:17px;margin-left:-8.5px;border-radius:50%;background:#fff;border:4px solid var(--ink);transition:transform .4s var(--out),background-color .2s ease}.tabs button.on::before{background:var(--hot);transform:scale(1.35)}
+.tabs small{font-weight:500;font-size:.9em;margin-left:8px}@media(max-width:1099px){.tabs small{display:none}}
+.pin #dRail{display:block;left:0;bottom:50px;z-index:7;width:var(--dw)}
+@media(max-width:899px){.pin .xp{--dw:clamp(54px,9.6svh,78px)}.pin .job{padding-top:80px;padding-bottom:calc(var(--rh) + 14px);gap:12px;justify-content:flex-start}.pin .job h3{font-size:min(15.4vw,96px)}.pin .when{margin-bottom:10px;font-size:15px}
+.pin .jb{flex:1;min-height:0;display:grid;grid-template-rows:minmax(0,1fr)}.pin .jb>*{grid-area:1/1;align-self:stretch}.pin .jb .say,.pin .jb .also{font-size:clamp(15.5px,2.35svh,18px);line-height:1.36}
+.pin .ms{grid-template-columns:minmax(0,1fr);align-content:space-evenly;gap:10px}.pin .ms>div{display:grid;grid-template-columns:36% minmax(0,1fr);column-gap:18px;align-items:center}.pin .ms .viz{grid-row:1/3;height:clamp(58px,10.6svh,104px);margin:0}.pin .ms .v{font-size:clamp(34px,11.5vw,60px);align-self:end}.pin .ms p{align-self:start;margin-top:4px;font-size:15.5px;line-height:1.28}}
+@media(min-width:600px) and (max-width:899px){.pin .jb .say,.pin .jb .also{font-size:clamp(18px,2.5svh,25px);max-width:34em}.pin .role{font-size:24px}.pin .ms p{font-size:18px}}
+@media(min-width:900px) and (max-height:760px){.pin .job{padding-top:78px;padding-bottom:calc(var(--rh) + 20px)}.pin .job h3{font-size:min(12vw,18.5svh)}.pin .viz{height:9.5svh}.pin .job .say,.pin .job .also{font-size:15px;line-height:1.35}.pin .job .ms .v{font-size:min(3.4vw,6svh)}.pin .job .ms p{font-size:14.5px;line-height:1.25}}
 </style>
+<div class="stick" id="xs" style="--k:var(--l);--len:560">
 <section class="xp" id="experience">
   <div class="tr" id="tr">
     <div class="xi"><h2 data-t>Where I've done the work</h2><p>Most recent first. Each role, what I owned, and what moved because of it.</p></div>
@@ -293,8 +304,11 @@ h2{font-size:clamp(38px,6vw,92px)}
         <div class="ms"><div data-s="95"><p>Sprint success rate on the module</p></div><div data-d="10"><p>Revenue lift from the attendance and workflow module</p></div><div data-c="Custom"><p>Reporting dashboards for key accounts, to lower churn risk</p></div></div></div>
     </article>
   </div>
+  <div class="rl" id="rl" aria-hidden="true"><i></i></div>
   <div class="tabs" id="tabs" aria-label="Companies"></div>
+  <div id="dRail"></div>
 </section>
+</div>
 
 <!-- APPROACH -->
 <style>
@@ -509,6 +523,11 @@ h2{font-size:clamp(38px,6vw,92px)}
 .th h3{font-size:clamp(29px,3.5vw,58px);line-height:1.02;padding-bottom:.1em}
 .pv p{margin-top:18px;font-size:18px;color:#eadfd9;max-width:46ch}
 .pn{position:relative;height:clamp(400px,58vh,560px);border-radius:var(--r);color:var(--ink);overflow:hidden}
+/* on tall screens the panel stays put while its story plays with the scroll */
+.pin .pv{--ph:min(66svh,620px);--pt:calc((100svh - var(--ph))/2 + 22px);align-items:start}.pin .pw{height:calc(var(--len)*1vh);height:calc(var(--len)*1svh)}.pin .pn{position:sticky;top:var(--pt);height:var(--ph)}
+@media(min-width:900px){.pin .pv>div:first-child{position:sticky;top:26svh}}
+@media(max-width:899px){.pin .pv{--ph:min(100svh - 104px,600px)}}
+.pin .aw{min-height:92svh}
 /* scene 1: quick wins pile up on the roadmap */
 .dt{background:var(--p)}
 .dt .top{position:absolute;z-index:8;inset:18px 18px auto;display:flex;flex-wrap:wrap;gap:10px}
@@ -554,15 +573,15 @@ h2{font-size:clamp(38px,6vw,92px)}
   <h2 data-j>How I think about product</h2>
   <article class="pv">
     <div><h3 data-t>Short-term wins are a tax on long-term products</h3><p>Every quick feature you ship to close one deal is a loan against your roadmap. You pay it back in maintenance, support tickets, and a muddier product story. The best calls I've made as a PM were the requests I said no to, with data and an alternative in hand.</p></div>
-    <div class="pn dt" id="debt"><div class="top"><button class="btn" id="yes" type="button">Say yes<span class="lg">&nbsp;to a quick win</span></button><button class="btn alt" id="no" type="button">Say no, with data</button>
-      <div class="mt" id="mt"><span>Room left on the roadmap</span><i></i></div></div><div class="twr" id="twr"></div><div id="dDebt"></div></div>
+    <div class="pw" style="--len:250"><div class="pn dt" id="debt"><div class="top"><button class="btn" id="yes" type="button">Say yes<span class="lg">&nbsp;to a quick win</span></button><button class="btn alt" id="no" type="button">Say no, with data</button>
+      <div class="mt" id="mt"><span>Room left on the roadmap</span><i></i></div></div><div class="twr" id="twr"></div><div id="dDebt"></div></div></div>
   </article>
   <article class="pv">
     <div><h3 data-t>AI turned PMs back into builders</h3><p>With AI tooling, a PM can prototype the real product instead of a Figma of it. That's how I shipped two LLM products on my own, and it changed how I scope MVPs, write requirements, and talk to engineers.</p></div>
-    <div class="pn cp" id="cmp"><div class="ly2 real"><h4>What should we build next?</h4><button class="o" type="button"><span>Faster search</span><b>0</b></button><button class="o" type="button"><span>CSV export</span><b>0</b></button><button class="o" type="button"><span>Dark mode</span><b>0</b></button><small id="vt">This one works. Tap to vote.</small></div>
+    <div class="pw" style="--len:190"><div class="pn cp" id="cmp"><div class="ly2 real"><h4>What should we build next?</h4><button class="o" type="button"><span>Faster search</span><b>0</b></button><button class="o" type="button"><span>CSV export</span><b>0</b></button><button class="o" type="button"><span>Dark mode</span><b>0</b></button><small id="vt">This one works. Tap to vote.</small></div>
       <div class="ly2 wire" aria-hidden="true"><h4>title goes here?</h4><div class="o"><span>option 1</span><span>#</span></div><div class="o"><span>option 2</span><span>#</span></div><div class="o"><span>option 3</span><span>#</span></div><small>votes go up when tapped (ask eng)</small></div>
       <span class="tagl" style="left:16px">Sketch</span><span class="tagl" style="right:16px">Working</span>
-      <div class="hd" id="hd" role="slider" tabindex="0" aria-label="Drag from sketch to working prototype" aria-valuemin="6" aria-valuemax="94" aria-valuenow="50"></div></div>
+      <div class="hd" id="hd" role="slider" tabindex="0" aria-label="Drag from sketch to working prototype" aria-valuemin="6" aria-valuemax="94" aria-valuenow="50"></div></div></div>
   </article>
   <div class="aw"><button class="seal" id="seal" type="button" aria-label="Employee of the Month. Press to celebrate."><svg viewBox="0 0 300 300" aria-hidden="true"><g class="spin"><path id="scal" fill="#ffd84d"/><path id="arc" d="M150 150m-103 0a103 103 0 1 1 206 0a103 103 0 1 1 -206 0" fill="none"/><text><textPath href="#arc" textLength="636">Employee of the Month ★ Employee of the Month ★</textPath></text></g><g transform="translate(150 150) scale(.52) translate(-128 -128)"><path fill="#1a100c" d="M232,64H208V48a8,8,0,0,0-8-8H56a8,8,0,0,0-8,8V64H24A16,16,0,0,0,8,80V96a40,40,0,0,0,40,40h3.65A80.13,80.13,0,0,0,120,191.61V216H96a8,8,0,0,0,0,16h64a8,8,0,0,0,0-16H136V191.58c31.94-3.23,58.44-25.64,68.08-55.58H208a40,40,0,0,0,40-40V80A16,16,0,0,0,232,64ZM48,120A24,24,0,0,1,24,96V80H48v32q0,4,.39,8ZM232,96a24,24,0,0,1-24,24h-.5a81.81,81.81,0,0,0,.5-8.9V80h24Z"/></g></svg></button>
     <p id="awp">Awarded for driving results while keeping the team's morale up. Of everything on this page, this one means the most to me.</p></div>
@@ -582,26 +601,38 @@ h2{font-size:clamp(38px,6vw,92px)}
 .gr h3{font-size:clamp(25px,2.3vw,38px);margin-bottom:18px;transition:opacity .4s ease,transform .5s var(--out)}
 .gr ul{display:flex;flex-wrap:wrap;gap:8px}
 .gr li{background:var(--c);color:var(--t,var(--ink));padding:9px 16px;border-radius:99px;font-weight:640;font-size:16px;line-height:1.35;white-space:nowrap;user-select:none;-webkit-user-select:none;touch-action:pan-y}
-.gr.ms-on li{cursor:grab;will-change:translate}.gr.ms-on h3{opacity:.16;transform:scale(.96)}
-#dRun{--dw:clamp(104px,11vw,168px);left:0;top:0;visibility:hidden}
+/* the kit: every skill keeps its own height and circles Shashank */
+.kt,#dKit{display:none}
+.pin .sk{display:flex;flex-direction:column;padding-block:84px 12px}.pin .sk h2{font-size:clamp(21px,2.6vw,38px);max-width:none}
+.pin .kit{position:relative;flex:1;min-height:0;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}.pin .kit:active{cursor:grabbing}
+.pin .gr{position:absolute;inset:0;margin:0;display:block}.pin .gr>div{position:absolute;inset:0;pointer-events:none;visibility:hidden}.pin .gr ul{display:block}
+.pin .sh h2{white-space:nowrap}@media(max-width:899px){.pin #skills .sh{text-align:center}.pin #skills .sh h2{margin-inline:auto}}.pin .gr h3{position:absolute;z-index:1;left:0;right:0;top:0;margin:0;text-align:center;font-size:min(10.4vw,13svh);line-height:1;transition:none}
+.pin .gr li{position:absolute;left:50%;top:0;font-size:var(--fs,16px);line-height:1.2;padding:var(--py,8px) 1em;pointer-events:auto;will-change:transform;box-shadow:0 0 0 2.5px var(--ink)}
+.pin #dKit{display:block;z-index:4;left:50%;bottom:0;margin-left:calc(var(--dw)/-2)}#dKit .bub{background:#fff}@media(max-width:759px){.pin #dKit .bub{left:94%;bottom:34%;font-size:17px;line-height:1.05;padding:.5em .7em .3em;white-space:normal;width:104px;text-align:center}}
+.pin .kt{display:grid;grid-template-columns:repeat(4,auto);justify-content:center;gap:clamp(6px,1.4vw,20px);margin-top:10px}
+.kt button{position:relative;min-height:46px;padding:0 clamp(9px,1.4vw,20px);font-weight:700;font-size:clamp(15px,1.3vw,18px);opacity:.66;transition:opacity .25s ease}.kt button.on{opacity:1}.kt button::after{content:"";position:absolute;left:clamp(9px,1.4vw,20px);right:clamp(9px,1.4vw,20px);bottom:7px;height:4px;border-radius:4px;background:var(--ink);transform:scaleX(var(--v,0));transform-origin:0 50%}
+.pin .mq{margin-top:6px}.pin .rw{font-size:clamp(23px,2.6vw,42px)!important}
 @media(max-width:1099px){.gr{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:599px){.gr{grid-template-columns:minmax(0,1fr);gap:32px}.gr li{font-size:15.5px;padding:8px 14px}}
 .still .rw{flex-wrap:wrap;width:auto;font-size:clamp(24px,3vw,44px);padding-inline:var(--pad)}.still .rw [aria-hidden]{display:none}
 </style>
+<div class="stick" id="ks" style="--k:var(--y);--len:440">
 <section class="sk" id="skills">
   <div class="cv" style="--k:var(--ink)" aria-hidden="true"></div>
-  <div class="sh in"><h2 data-j>What I work with</h2><button class="qt" id="skb" type="button" aria-pressed="false"><span>Mess it up</span></button></div>
-  <div class="mq" id="mq" aria-label="Tools">
-    <div class="rw" data-i="Jira*|Figma|Notion*|ClickUp|Postman*|GitHub|Webflow*|Slack|Vercel*|Render"></div>
-  </div>
+  <div class="sh in"><h2 data-t>What I work with</h2></div>
+  <div class="kit" id="kit"><div id="dKit"></div>
   <div class="gr" id="gr">
     <div style="--c:var(--ink);--t:#fff"><h3>Product</h3><ul><li>Product strategy</li><li>Product roadmap</li><li>Product discovery</li><li>User research</li><li>PRDs and product specs</li><li>User flows and wireframes</li><li>Prioritisation</li><li>OKRs</li><li>Go-to-market</li><li>Product lifecycle</li></ul></div>
     <div style="--c:#fff"><h3>Delivery</h3><ul><li>Agile, Scrum and Kanban</li><li>Sprint planning</li><li>Cross-functional teams</li><li>Stakeholder management</li><li>UAT and release</li><li>API integrations and docs</li><li>Digital adoption</li><li>B2B SaaS and enterprise</li><li>Internal tools and CRM</li></ul></div>
     <div style="--c:var(--hot)"><h3>Data</h3><ul><li>Product metrics and KPIs</li><li>Product analytics</li><li>Funnel analysis</li><li>A/B testing</li><li>Unit economics</li><li>SQL</li><li>GA4 and Mixpanel</li><li>Power BI and Tableau</li><li>Metabase</li></ul></div>
-    <div style="--c:var(--p)"><h3>AI and technical</h3><ul><li>LLM product design</li><li>Prompt engineering</li><li>LLM evals and guardrails</li><li>Multi-agent systems</li><li>Model fallback and routing</li><li>Llama and Mistral</li><li>Rapid prototyping</li><li>REST APIs and FastAPI</li><li>React, TypeScript, Supabase</li></ul></div>
-    <div id="dRun"></div>
+    <div style="--c:var(--y)"><h3>AI and technical</h3><ul><li>LLM product design</li><li>Prompt engineering</li><li>LLM evals and guardrails</li><li>Multi-agent systems</li><li>Model fallback and routing</li><li>Llama and Mistral</li><li>Rapid prototyping</li><li>REST APIs and FastAPI</li><li>React, TypeScript, Supabase</li></ul></div>
+  </div></div>
+  <div class="kt" id="kt" role="group" aria-label="Skill groups"></div>
+  <div class="mq" id="mq" aria-label="Tools">
+    <div class="rw" data-i="Jira*|Figma|Notion*|ClickUp|Postman*|GitHub|Webflow*|Slack|Vercel*|Render"></div>
   </div>
 </section>
+</div>
 
 <!-- CONTACT -->
 <style>
@@ -618,6 +649,8 @@ h2{font-size:clamp(38px,6vw,92px)}
 
 @media(max-width:899px){.cg{grid-template-columns:minmax(0,1fr)}}
 .co h2{font-size:clamp(38px,10.8vw,206px);line-height:.9;letter-spacing:-.05em;font-stretch:normal;font-weight:400;font-variation-settings:'wdth' 104,'wght' 820;position:relative;cursor:default}
+.pin .co{min-height:100svh;display:flex;flex-direction:column}.pin .co .ft{margin-top:auto;padding-top:40px}.pin .co .cv{--k:var(--l)}
+@media(min-width:900px){.pin .co{padding-top:15svh}.pin .co h2{font-size:min(10.8vw,19.5svh)}.pin #dBye{--dw:min(12vw,17svh)}.pin .co .cg{margin-top:4svh}.pin .co .ft{padding-top:20px}}
 .co h2 .wd{display:inline-block;white-space:nowrap}
 .op{font-size:clamp(19px,1.8vw,28px);line-height:1.3;font-weight:560;max-width:36ch}
 .ml{display:table;margin-top:clamp(24px,4vh,40px);white-space:nowrap;font-size:min(5.4vw,30px);font-weight:650;letter-spacing:-.025em;background:linear-gradient(currentColor,currentColor) no-repeat 0 100%/100% 3px;padding-bottom:4px;overflow-wrap:anywhere;transition:background-size .5s var(--out)}
