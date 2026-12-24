@@ -1,4 +1,4 @@
-/* Doodle: a hand-sketched character drawn from a tiny skeleton, with feelings.
+/* Shashank, hand-sketched: drawn from a tiny skeleton, with feelings.
    The pose moves smoothly; only the pencil line is re-jittered, about 8 times a second.
    new Doodle(el, {color, act, flip}) ; d.act('love', 2000) ; d.say('Hi!') */
 class Doodle {
@@ -93,6 +93,7 @@ class Doodle {
     this.name = act; this.t = 0; this.t0 = 0; this.s = { ...Doodle.base, ...Doodle.acts[act](0, 0) }; this.goal = this.s; this.last = 0; this.boil = 0; this.look = [0, 0]; this.blink = 2; this.on = false;
     this.draw();
   }
+  wear(c) { if (c === this.color) return this; this.color = c; for (const k of ['hood', 'body']) this.p[k].setAttribute('fill', c); for (const k of ['armL1', 'armR1']) this.p[k].setAttribute('stroke', c); return this; } // a fresh hoodie
   face(d) { this.dir = d; this.svg.style.transform = d < 0 ? 'scaleX(-1)' : ''; return this; }
   set name(n) { if (n !== this._n) { this._n = n; this.t0 = this.t || 0; } } get name() { return this._n; }
   act(name, ms) { this._n = null; this.name = name; clearTimeout(this.back); if (ms) this.back = setTimeout(() => this.name = this.rest || 'idle', ms); return this; }

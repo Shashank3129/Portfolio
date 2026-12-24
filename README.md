@@ -4,7 +4,7 @@ My portfolio. Plain HTML, CSS and JavaScript with no build step.
 
 - `index.html`: all content and styles, section by section
 - `app.js`: motion and interactive parts (sticky-note pile, scroll scenes, 3D stack)
-- `doodle.js`: the hand-sketched character and his poses
+- `doodle.js`: hand-sketched Shashank and everything he can do
 - `vendor/`: GSAP, ScrollTrigger, SplitText, MorphSVG, Matter.js, Lenis
 - `fonts/`, `img/`: self-hosted fonts and images
 
