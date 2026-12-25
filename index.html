@@ -527,7 +527,7 @@ h2{font-size:clamp(38px,6vw,92px)}
 .pin .pv{--ph:min(66svh,620px);--pt:calc((100svh - var(--ph))/2 + 22px);align-items:start}.pin .pw{height:calc(var(--len)*1vh);height:calc(var(--len)*1svh)}.pin .pn{position:sticky;top:var(--pt);height:var(--ph)}
 @media(min-width:900px){.pin .pv>div:first-child{position:sticky;top:26svh}}
 @media(max-width:899px){.pin .pv{--ph:min(100svh - 104px,600px)}}
-.pin .aw{min-height:92svh}
+.pin .th{padding-bottom:0}.pin .aws{height:195vh;height:195svh;margin-top:12svh}.pin .seal{transition:none}.pin .aw{position:sticky;top:0;height:100vh;height:100svh;margin-top:0;align-content:center;padding-top:44px}
 /* scene 1: quick wins pile up on the roadmap */
 .dt{background:var(--p)}
 .dt .top{position:absolute;z-index:8;inset:18px 18px auto;display:flex;flex-wrap:wrap;gap:10px}
@@ -566,7 +566,7 @@ h2{font-size:clamp(38px,6vw,92px)}
 .moving .seal .spin{animation:spin 22s linear infinite;transform-origin:50% 50%}@keyframes spin{to{transform:rotate(360deg)}}
 .aw p{font-size:clamp(23px,3.5vw,58px);line-height:1.12;font-weight:680;letter-spacing:-.025em;max-width:22ch;perspective:600px}
 @media(max-width:899px){.pv,.pv:nth-of-type(2n){grid-template-columns:minmax(0,1fr)}.pv:nth-of-type(2n)>div:first-child{order:0}.pn{height:440px}}
-@media(max-width:479px){.aw{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:899px) and (orientation:portrait){.aw{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;gap:clamp(26px,5svh,56px)}.seal{width:min(64vw,36vh);width:min(64vw,36svh)}.aw p{font-size:clamp(23px,min(7.2vw,4.4svh),52px);max-width:19ch;text-wrap:balance}}
 </style>
 <section class="th in" id="thinking">
   <div class="cv" style="--k:var(--paper)" aria-hidden="true"></div>
@@ -583,8 +583,8 @@ h2{font-size:clamp(38px,6vw,92px)}
       <span class="tagl" style="left:16px">Sketch</span><span class="tagl" style="right:16px">Working</span>
       <div class="hd" id="hd" role="slider" tabindex="0" aria-label="Drag from sketch to working prototype" aria-valuemin="6" aria-valuemax="94" aria-valuenow="50"></div></div></div>
   </article>
-  <div class="aw"><button class="seal" id="seal" type="button" aria-label="Employee of the Month. Press to celebrate."><svg viewBox="0 0 300 300" aria-hidden="true"><g class="spin"><path id="scal" fill="#ffd84d"/><path id="arc" d="M150 150m-103 0a103 103 0 1 1 206 0a103 103 0 1 1 -206 0" fill="none"/><text><textPath href="#arc" textLength="636">Employee of the Month ★ Employee of the Month ★</textPath></text></g><g transform="translate(150 150) scale(.52) translate(-128 -128)"><path fill="#1a100c" d="M232,64H208V48a8,8,0,0,0-8-8H56a8,8,0,0,0-8,8V64H24A16,16,0,0,0,8,80V96a40,40,0,0,0,40,40h3.65A80.13,80.13,0,0,0,120,191.61V216H96a8,8,0,0,0,0,16h64a8,8,0,0,0,0-16H136V191.58c31.94-3.23,58.44-25.64,68.08-55.58H208a40,40,0,0,0,40-40V80A16,16,0,0,0,232,64ZM48,120A24,24,0,0,1,24,96V80H48v32q0,4,.39,8ZM232,96a24,24,0,0,1-24,24h-.5a81.81,81.81,0,0,0,.5-8.9V80h24Z"/></g></svg></button>
-    <p id="awp">Awarded for driving results while keeping the team's morale up. Of everything on this page, this one means the most to me.</p></div>
+  <div class="aws"><div class="aw"><button class="seal" id="seal" type="button" aria-label="Employee of the Month. Press to celebrate."><svg viewBox="0 0 300 300" aria-hidden="true"><g class="spin"><path id="scal" fill="#ffd84d"/><path id="arc" d="M150 150m-103 0a103 103 0 1 1 206 0a103 103 0 1 1 -206 0" fill="none"/><text><textPath href="#arc" textLength="636">Employee of the Month ★ Employee of the Month ★</textPath></text></g><g transform="translate(150 150) scale(.52) translate(-128 -128)"><path fill="#1a100c" d="M232,64H208V48a8,8,0,0,0-8-8H56a8,8,0,0,0-8,8V64H24A16,16,0,0,0,8,80V96a40,40,0,0,0,40,40h3.65A80.13,80.13,0,0,0,120,191.61V216H96a8,8,0,0,0,0,16h64a8,8,0,0,0,0-16H136V191.58c31.94-3.23,58.44-25.64,68.08-55.58H208a40,40,0,0,0,40-40V80A16,16,0,0,0,232,64ZM48,120A24,24,0,0,1,24,96V80H48v32q0,4,.39,8ZM232,96a24,24,0,0,1-24,24h-.5a81.81,81.81,0,0,0,.5-8.9V80h24Z"/></g></svg></button>
+    <p id="awp">Awarded for driving results while keeping the team's morale up. Of everything on this page, this one means the most to me.</p></div></div>
 </section>
 
 <!-- SKILLS -->

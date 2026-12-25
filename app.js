@@ -807,8 +807,15 @@ else (document.fonts ? Promise.race([document.fonts.ready, new Promise(r => setT
       let was = 0; roadmap.hold(false); ScrollTrigger.create({ ...inView($('#debt')), onUpdate: s => { const p = s.progress, k = p < .05 || p > .82 ? 0 : p > .68 ? 8 : Math.ceil((p - .05) / .63 * 8); if (k !== was) { was = k; roadmap.to(k); } }, onLeaveBack: () => { was = 0; roadmap.to(0); } });
       const cx = { v: 92 }; gsap.fromTo(cx, { v: 92 }, { v: 10, ease: 'sine.inOut', onUpdate: () => cmpTouched || setX(cx.v), scrollTrigger: { ...inView(cmp), scrub: .4 } });
     } else { const cx = { v: 88 }; gsap.fromTo(cx, { v: 88 }, { v: 34, duration: 1.8, ease: 'power3.inOut', onUpdate: () => cmpTouched || setX(cx.v), scrollTrigger: rep(cmp, 'top 55%') }); }
-    gsap.from('#seal', { scale: .3, rotation: -200, opacity: 0, duration: 1.3, ease: 'back.out(1.5)', scrollTrigger: rep('#seal', 'top 86%') });
-    const aw = new SplitText('#awp', { type: 'words' }); gsap.from(aw.words, { rotationX: -95, y: 26, opacity: 0, transformOrigin: '50% 100%', ease: 'none', stagger: .08, duration: .5, scrollTrigger: { trigger: '#awp', start: 'top 88%', end: 'bottom 62%', scrub: .4 } });
+    const aw = new SplitText('#awp', { type: 'words' });
+    if (tall) { // the award holds the screen: the seal rolls in, then the words stand up, forwards and backwards
+      let won = false; gsap.timeline({ scrollTrigger: { trigger: '.aws', start: 'top 70%', end: 'bottom bottom', scrub: .5, onUpdate: s => { if (s.progress > .88 && !won) { won = true; burst($('#seal')); } else if (s.progress < .5) won = false; } } })
+        .fromTo('#seal', { scale: .3, rotation: -200, opacity: 0 }, { scale: 1, rotation: 0, opacity: 1, duration: 4, ease: 'back.out(1.3)' }, 0)
+        .from(aw.words, { rotationX: -95, y: 26, opacity: 0, transformOrigin: '50% 100%', duration: .9, stagger: .17, ease: 'power2.out' }, 3).to({}, { duration: 1.6 });
+    } else {
+      gsap.from('#seal', { scale: .3, rotation: -200, opacity: 0, duration: 1.3, ease: 'back.out(1.5)', scrollTrigger: rep('#seal', 'top 86%') });
+      gsap.from(aw.words, { rotationX: -95, y: 26, opacity: 0, transformOrigin: '50% 100%', ease: 'none', stagger: .08, duration: .5, scrollTrigger: { trigger: '#awp', start: 'top 88%', end: 'bottom 62%', scrub: .4 } });
+    }
     // skills
     if (tall) {
       const wrap = $('#ks'); kit.on = true; kit.size(); ScrollTrigger.addEventListener('refresh', kit.size);
